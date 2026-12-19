@@ -1,0 +1,66 @@
+[
+  {
+    "nom": "Salon : 3 coiffures, la suivante offerte",
+    "definition": {
+      "name": "Coiffures", "counter": { "type": "STAMPS", "unit": "coiffure" },
+      "conditions": { "minAmount": 2000, "daysOfWeek": [1, 2, 3, 4, 5, 6, 7], "timeWindows": [], "storeIds": [] },
+      "tiers": [{ "threshold": 3, "reward": { "type": "FREE_ITEM", "value": null, "label": "une coiffure offerte", "maxDiscountAmount": null, "validDays": 30 } }],
+      "cycle": "RESET", "limits": { "maxCreditsPerClientPerDay": 1, "maxPointsPerTransaction": null }
+    },
+    "achats": [3500, 1500, 2500, 3500],
+    "texte": "Après 3 coiffures d’au moins 2 000 FCFA : une coiffure offerte.",
+    "gagne": [1, 0, 1, 1], "apres": [1, 1, 2, 0], "recompenses": [[], [], [], ["une coiffure offerte"]], "coutMax": null
+  },
+  {
+    "nom": "Supermarché : 5 achats, 30 % de réduction",
+    "definition": {
+      "name": "Courses", "counter": { "type": "STAMPS", "unit": "achat" },
+      "conditions": { "minAmount": 12500, "daysOfWeek": [1, 2, 3, 4, 5, 6, 7], "timeWindows": [], "storeIds": [] },
+      "tiers": [{ "threshold": 5, "reward": { "type": "PERCENT_DISCOUNT", "value": 30, "label": "30 % de réduction", "maxDiscountAmount": 15000, "validDays": 30 } }],
+      "cycle": "RESET", "limits": { "maxCreditsPerClientPerDay": 3, "maxPointsPerTransaction": null }
+    },
+    "achats": [12500, 5000],
+    "texte": "Après 5 achats d’au moins 12 500 FCFA : 30 % de réduction.",
+    "gagne": [1, 0], "apres": [1, 1], "recompenses": [[], []], "coutMax": 5
+  },
+  {
+    "nom": "Jus : 1 point par 500 FCFA, arrondi vers le bas",
+    "definition": {
+      "name": "Jus", "counter": { "type": "POINTS", "unit": "achat", "per": { "amount": 500, "points": 1 } },
+      "conditions": { "minAmount": 0, "daysOfWeek": [1, 2, 3, 4, 5, 6, 7], "timeWindows": [], "storeIds": [] },
+      "tiers": [{ "threshold": 100, "reward": { "type": "GIFT", "value": null, "label": "un jus offert", "maxDiscountAmount": null, "validDays": 30 } }],
+      "cycle": "RESET", "limits": { "maxCreditsPerClientPerDay": 3, "maxPointsPerTransaction": null }
+    },
+    "achats": [12500, 999],
+    "texte": "1 point par 500 FCFA dépensés. 100 points = un jus offert.",
+    "gagne": [25, 1], "apres": [25, 26], "recompenses": [[], []], "coutMax": null
+  },
+  {
+    "nom": "Pharmacie : le second palier reste atteignable",
+    "definition": {
+      "name": "Santé", "counter": { "type": "POINTS", "unit": "achat", "per": { "amount": 1000, "points": 1 } },
+      "conditions": { "minAmount": 0, "daysOfWeek": [1, 2, 3, 4, 5, 6, 7], "timeWindows": [], "storeIds": [] },
+      "tiers": [
+        { "threshold": 200, "reward": { "type": "PERCENT_DISCOUNT", "value": 5, "label": "5 % de réduction", "maxDiscountAmount": null, "validDays": 30 } },
+        { "threshold": 500, "reward": { "type": "PERCENT_DISCOUNT", "value": 10, "label": "10 % de réduction", "maxDiscountAmount": null, "validDays": 30 } }
+      ],
+      "cycle": "RESET", "limits": { "maxCreditsPerClientPerDay": 3, "maxPointsPerTransaction": null }
+    },
+    "achats": [200000, 300000],
+    "texte": "1 point par 1 000 FCFA dépensés. 200 points = 5 % de réduction ; 500 points = 10 % de réduction.",
+    "gagne": [200, 300], "apres": [200, 0], "recompenses": [["5 % de réduction"], ["10 % de réduction"]], "coutMax": null
+  },
+  {
+    "nom": "Restaurant : montant cumulé, surplus gardé, plusieurs cycles en un achat",
+    "definition": {
+      "name": "Repas", "counter": { "type": "CUMULATIVE_AMOUNT", "unit": "achat" },
+      "conditions": { "minAmount": 0, "daysOfWeek": [1, 2, 3, 4, 5, 6, 7], "timeWindows": [], "storeIds": [] },
+      "tiers": [{ "threshold": 50000, "reward": { "type": "FREE_ITEM", "value": null, "label": "un plat offert", "maxDiscountAmount": null, "validDays": 30 } }],
+      "cycle": "CARRY_OVER", "limits": { "maxCreditsPerClientPerDay": 3, "maxPointsPerTransaction": null }
+    },
+    "achats": [30000, 25000, 100000],
+    "texte": "Pour 50 000 FCFA dépensés : un plat offert.",
+    "gagne": [30000, 25000, 100000], "apres": [30000, 5000, 5000],
+    "recompenses": [[], ["un plat offert"], ["un plat offert", "un plat offert"]], "coutMax": null
+  }
+]

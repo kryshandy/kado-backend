@@ -1,0 +1,10 @@
+{
+  "couleurs": {
+    "vert": "#016146", "vertActif": "#0C835F", "orange": "#F5A000", "rouge": "#DB102B",
+    "nuit": "#06281E", "encre": "#12211B", "gris": "#5A6963", "surOrange": "#3A2600", "ambre": "#7A4B00",
+    "menthe": "#E8F3EC", "sable": "#FFF3DB", "rose": "#FFF0F1", "fond": "#F4F7F5", "trait": "#E3EAE6", "carte": "#FFFFFF"
+  },
+  "commerces": { "salon": "#7A2E5D", "supermarche": "#1F4E8C", "boissons": "#B8480F", "pharmacie": "#0B6E6A", "restaurant": "#8A2B1D" },
+  "polices": { "titres": "Montserrat", "texte": "Poppins" },
+  "rayons": { "champ": 12, "carte": 18, "grand": 28, "bouton": 999 }
+}

@@ -1,0 +1,330 @@
+{
+  "version": "0.1.0",
+  "routes": {
+    "/auth/code": [
+      "POST"
+    ],
+    "/auth/login": [
+      "POST"
+    ],
+    "/auth/refresh": [
+      "POST"
+    ],
+    "/auth/logout": [
+      "POST"
+    ],
+    "/me": [
+      "DELETE",
+      "GET",
+      "PATCH"
+    ],
+    "/me/cards": [
+      "GET",
+      "POST"
+    ],
+    "/me/history": [
+      "GET"
+    ],
+    "/me/devices": [
+      "GET",
+      "POST"
+    ],
+    "/me/devices/{}/revoke": [
+      "POST"
+    ],
+    "/me/export": [
+      "GET"
+    ],
+    "/me/shops/{}/sharing": [
+      "GET",
+      "PATCH"
+    ],
+    "/me/rewards/{}/show": [
+      "POST"
+    ],
+    "/me/rewards/{}/confirm": [
+      "POST"
+    ],
+    "/me/receipts": [
+      "POST"
+    ],
+    "/scan": [
+      "POST"
+    ],
+    "/shops": [
+      "GET"
+    ],
+    "/merchants": [
+      "POST"
+    ],
+    "/cashier/tickets": [
+      "POST"
+    ],
+    "/cashier/rewards": [
+      "POST"
+    ],
+    "/cashier/rewards/{}/deliver": [
+      "POST"
+    ],
+    "/cashier/sync": [
+      "POST"
+    ],
+    "/merchant": [
+      "GET",
+      "PATCH"
+    ],
+    "/merchant/statistics": [
+      "GET"
+    ],
+    "/merchant/stores": [
+      "GET",
+      "POST"
+    ],
+    "/merchant/team": [
+      "GET",
+      "POST"
+    ],
+    "/merchant/team/{}": [
+      "PATCH"
+    ],
+    "/merchant/transactions": [
+      "GET"
+    ],
+    "/merchant/transactions/{}/reverse": [
+      "POST"
+    ],
+    "/merchant/clients": [
+      "GET"
+    ],
+    "/merchant/programs": [
+      "GET",
+      "POST"
+    ],
+    "/merchant/programs/preview": [
+      "POST"
+    ],
+    "/merchant/programs/{}": [
+      "PATCH",
+      "PUT"
+    ],
+    "/merchant/terminals": [
+      "GET",
+      "POST"
+    ],
+    "/merchant/terminals/{}/revoke": [
+      "POST"
+    ],
+    "/merchant/api-keys": [
+      "GET",
+      "POST"
+    ],
+    "/merchant/api-keys/{}/revoke": [
+      "POST"
+    ],
+    "/merchant/sales/import": [
+      "POST"
+    ],
+    "/admin/overview": [
+      "GET"
+    ],
+    "/admin/merchants": [
+      "GET"
+    ],
+    "/admin/merchants/{}/status": [
+      "POST"
+    ],
+    "/admin/merchants/{}/plan": [
+      "POST"
+    ],
+    "/admin/clients/search": [
+      "POST"
+    ],
+    "/admin/clients/{}/status": [
+      "POST"
+    ],
+    "/admin/transactions": [
+      "GET"
+    ],
+    "/admin/transactions/{}/reverse": [
+      "POST"
+    ],
+    "/admin/alerts": [
+      "GET"
+    ],
+    "/admin/alerts/{}/resolve": [
+      "POST"
+    ],
+    "/admin/devices": [
+      "GET"
+    ],
+    "/admin/team": [
+      "GET",
+      "POST"
+    ],
+    "/admin/devices/{}/revoke": [
+      "POST"
+    ],
+    "/admin/api-keys": [
+      "GET",
+      "POST"
+    ],
+    "/admin/api-keys/{}/revoke": [
+      "POST"
+    ],
+    "/admin/audit": [
+      "GET"
+    ]
+  },
+  "partenaire": {
+    "/status": [
+      "GET"
+    ],
+    "/sales": [
+      "GET",
+      "POST"
+    ],
+    "/sales/import": [
+      "POST"
+    ],
+    "/sales/signed": [
+      "POST"
+    ],
+    "/sales/{}": [
+      "GET"
+    ],
+    "/sales/{}/refund": [
+      "POST"
+    ],
+    "/clients/lookup": [
+      "POST"
+    ],
+    "/rewards/redeem": [
+      "POST"
+    ],
+    "/rewards/{}/deliver": [
+      "POST"
+    ],
+    "/terminals": [
+      "POST"
+    ]
+  },
+  "erreurs": [
+    "ALREADY_EXISTS",
+    "ALREADY_REVERSED",
+    "AMOUNT_TOO_HIGH",
+    "CLIENT_CODE_STALE",
+    "CODE_INCORRECT",
+    "DEVICE_CLOCK",
+    "DEVICE_CONFLICT",
+    "DEVICE_REVOKED",
+    "FORBIDDEN",
+    "INTERNAL",
+    "INVALID_INPUT",
+    "INVALID_TOKEN",
+    "LIMIT_REACHED",
+    "MERCHANT_UNAVAILABLE",
+    "NOT_FOUND",
+    "OFFLINE_TOO_OLD",
+    "PLAN_LIMIT",
+    "REFERENCE_CONFLICT",
+    "REFUND_TOO_HIGH",
+    "REWARD_ALREADY_USED",
+    "REWARD_UNAVAILABLE",
+    "SELF_CREDIT_BLOCKED",
+    "STAFF_CAP_REACHED",
+    "TICKET_EXPIRED",
+    "TICKET_USED",
+    "TOO_MANY_REQUESTS",
+    "UNAUTHENTICATED"
+  ],
+  "listes": {
+    "commerce": [
+      "PENDING",
+      "ACTIVE",
+      "SUSPENDED",
+      "REJECTED",
+      "CLOSED"
+    ],
+    "offre": [
+      "FREE",
+      "PRO",
+      "BUSINESS"
+    ],
+    "activite": [
+      "supermarché",
+      "coiffure",
+      "restaurant",
+      "pharmacie",
+      "boissons",
+      "boutique",
+      "autre"
+    ],
+    "employe": [
+      "CASHIER",
+      "SUPERVISOR",
+      "MANAGER",
+      "OWNER"
+    ],
+    "administration": [
+      "SUPER_ADMIN",
+      "COMPLIANCE",
+      "SUPPORT",
+      "FINANCE",
+      "READER"
+    ],
+    "partage": [
+      "FIRST_NAME",
+      "LAST_NAME",
+      "PHONE",
+      "BIRTHDAY",
+      "SEX",
+      "NOTIFICATIONS",
+      "SMS",
+      "WHATSAPP"
+    ],
+    "regle": [
+      "DRAFT",
+      "ACTIVE",
+      "PAUSED",
+      "ENDED"
+    ],
+    "compteur": [
+      "STAMPS",
+      "POINTS",
+      "CUMULATIVE_AMOUNT"
+    ],
+    "recompense": [
+      "PERCENT_DISCOUNT",
+      "AMOUNT_DISCOUNT",
+      "FREE_ITEM",
+      "GIFT"
+    ],
+    "cycle": [
+      "RESET",
+      "CARRY_OVER"
+    ],
+    "cadeau": [
+      "AVAILABLE",
+      "RESERVED",
+      "USED",
+      "CANCELLED"
+    ],
+    "operation": [
+      "GAIN",
+      "REVERSAL"
+    ],
+    "appareil": [
+      "TERMINAL",
+      "PHONE"
+    ],
+    "alerte": [
+      "DEVICE_CONFLICT",
+      "SAME_CASHIER"
+    ],
+    "venteEnvoyee": [
+      "CREDITED",
+      "WAITING_CLIENT",
+      "REJECTED"
+    ]
+  }
+}

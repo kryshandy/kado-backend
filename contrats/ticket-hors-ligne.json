@@ -1,0 +1,22 @@
+{
+  "description": "Clés d'exemple publiques, réservées aux tests. Jeton = « O2. » + base64url(identifiant 9 octets + nonce 12 octets + AES-256-GCM) + « . » + signature ECDSA P-256 (r puis s) de « KADO|<tout ce qui précède> ». La signature et le nonce changent à chaque fois : chaque langage relit ce jeton, puis relit les siens.",
+  "secretDeTest": "secret-de-test-partage-ne-sert-jamais-en-vrai",
+  "cleDeTest": {
+    "kty": "EC",
+    "crv": "P-256",
+    "d": "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA",
+    "x": "UVw9brnjlrkE0_7Kf1T9zQzB6Ze_N13KUVrQpsO0A18",
+    "y": "RTa-OlDzGPv5pUdZAqIhUCvvDVfgjFOyzApW8X2fk1Q"
+  },
+  "clePublique": "BFFcPW6545a5BNP-yn9U_c0MwemXvzddylFa0KbDtANfRTa-OlDzGPv5pUdZAqIhUCvvDVfgjFOyzApW8X2fk1Q",
+  "appareil": "demoCaisse01",
+  "cleChiffrement": "HdafAnGjZRTxzlOPM9pVjk_R2LLEHlVdxyCyDucw7d0",
+  "contenu": {
+    "n": 1284,
+    "a": 12500,
+    "t": 1766140000,
+    "s": "1042",
+    "r": "T-000871"
+  },
+  "jeton": "O2.demoCaisse01AAECAwQFBgcICQoLyDmisy0jQCofxykp4ENCdaBen7g1OufJlJpwY2AAPvMwadXmEnPvaxOfnvbXFvuzokqz9M1FYSr3Sd3oC_528D-DFuKTN50u_AJbmYdktbM.LD1YLKbhjOOUFJAbCJbr928R1KkvXJtWd0rCgr1Ei13o3KEwRwzxcXTq7tcCGq8B5r6Oj495GvjJ81qi2kxp0g"
+}
