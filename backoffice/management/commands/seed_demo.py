@@ -1,5 +1,6 @@
 import json
 import random
+import uuid
 from datetime import timedelta
 
 from django.conf import settings
@@ -8,22 +9,25 @@ from django.db import transaction
 from django.utils import timezone
 
 from accounts.models import User
+from activity.models import Event
+from activity.services import summarize
 from common.errors import KadoError
 from ledger.credit import credit_ticket
-from ledger.models import Ticket
+from ledger.models import Card, Ticket
 from loyalty.definition import DefinitionSerializer
 from loyalty.engine import publish
 from loyalty.models import Program, ProgramVersion
 from loyalty.rules import display_text
 from merchants.models import Merchant, Staff, Store
+from reminders.models import ReminderSettings
 
-# (exemple de règle, nom, secteur, couleur, statut)
+# (exemple de règle, nom, secteur, couleur, statut, quartier de Yaoundé, position approximative)
 SHOPS = [
-    (0, 'Salon Élégance', 'coiffure', '#7A2E5D', 'ACTIVE'),
-    (1, 'Marché Horizon', 'supermarché', '#1F4E8C', 'ACTIVE'),
-    (2, 'Jus Baobab', 'boissons', '#B8480F', 'ACTIVE'),
-    (3, 'Pharmacie du Rond-Point', 'pharmacie', '#0B6E6A', 'PENDING'),
-    (4, 'Chez Mama Ngono', 'restaurant', '#8A2B1D', 'ACTIVE'),
+    (0, 'Salon Élégance', 'coiffure', '#7A2E5D', 'ACTIVE', 'Bastos', 3.8895, 11.5117),
+    (1, 'Marché Horizon', 'supermarché', '#1F4E8C', 'ACTIVE', 'Essos', 3.8710, 11.5410),
+    (2, 'Jus Baobab', 'boissons', '#B8480F', 'ACTIVE', 'Mokolo', 3.8735, 11.5010),
+    (3, 'Pharmacie du Rond-Point', 'pharmacie', '#0B6E6A', 'PENDING', 'Centre-ville', 3.8660, 11.5180),
+    (4, 'Chez Mama Ngono', 'restaurant', '#8A2B1D', 'ACTIVE', 'Mvog-Ada', 3.8630, 11.5290),
 ]
 MANAGER, CLIENT, ADMIN = '+237690000001', '+237690000002', '+237690000009'
 
@@ -42,9 +46,9 @@ class Command(BaseCommand):
         manager = User.objects.create_user(MANAGER, first_name='Serge', last_name='Tabi')
         paul = User.objects.create_user(CLIENT, first_name='Paul', last_name='Essomba')
         User.objects.create_user(ADMIN, first_name='Équipe', last_name='Kado', admin_role='SUPER_ADMIN')
-        for index, name, sector, color, status in SHOPS:
+        for index, name, sector, color, status, area, latitude, longitude in SHOPS:
             merchant = Merchant.objects.create(name=name, sector=sector, color=color, status=status, plan='BUSINESS' if index == 1 else 'FREE')
-            store = Store.objects.create(merchant=merchant, name='Principal')
+            store = Store.objects.create(merchant=merchant, name='Principal', address=area, latitude=latitude, longitude=longitude)
             # Un responsable par commerce, sauf Tabi qui tient le supermarché.
             owner = manager if index == 1 else User.objects.create_user(f'+23769000010{index}')
             Staff.objects.create(user=owner, merchant=merchant, store=store, role='OWNER', code='1001')
@@ -52,6 +56,7 @@ class Command(BaseCommand):
             definition.is_valid(raise_exception=True)
             publish(Program.objects.create(merchant=merchant), definition.validated_data, display_text(definition.validated_data), owner)
         self._history(paul)
+        self._activity()
         self.stdout.write(f'Commerçant {MANAGER}, client {CLIENT}, équipe Kado {ADMIN}.')
         self.stdout.write('Le code de connexion s’affiche dans le terminal du serveur.')
 
@@ -71,3 +76,15 @@ class Command(BaseCommand):
                         credit_ticket(ticket.id, client)
                     except KadoError:
                         pass  # limite du jour ou règle du commerce : comme dans la vraie vie
+
+    def _activity(self):
+        """Rappels et passages inventés, pour des clients qui ont donné leur accord."""
+        draw, now = random.Random(2), timezone.now()
+        for card in Card.objects.filter(merchant__status='ACTIVE').select_related('client'):
+            ReminderSettings.objects.get_or_create(user=card.client, defaults={'activity': True})
+            for days in range(28, 0, -7):
+                moment = now - timedelta(days=days, minutes=draw.randint(0, 600))
+                kinds = ['APP_OPENED', 'REMINDER_SENT', *draw.choice([(), ('REMINDER_OPENED',), ('NEARBY_SENT',), ('NEARBY_SENT', 'NEARBY_OPENED')])]
+                Event.objects.bulk_create(Event(id=uuid.UUID(int=draw.getrandbits(128)), user=card.client, kind=kind, source='APP', occurred_at=moment,
+                                                merchant_id=None if kind == 'APP_OPENED' else card.merchant_id) for kind in kinds)
+        summarize()
