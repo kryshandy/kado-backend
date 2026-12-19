@@ -1,5 +1,6 @@
 # Mêmes fins de ligne partout
 * text=auto eol=lf
 *.bat text eol=crlf
+*.ps1 text eol=crlf
 *.png binary
 *.ttf binary

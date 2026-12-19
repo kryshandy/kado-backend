@@ -1,9 +1,122 @@
 # Kado backend
 
-Serveur Django. Une application par sujet : `accounts`, `merchants`, `loyalty` (règles), `ledger` (tickets, points, cadeaux), `offline` (appareils), `sharing` (partage), `partner` (API des logiciels de caisse), `backoffice` (équipe Kado).
+Serveur de Kado : connexion, règles de fidélité, points, cadeaux, ventes sans réseau, administration, et API pour les logiciels de caisse.
 
-Installation : [docs/mise-en-service.md](../docs/mise-en-service.md)
+Django 5.2, Django REST Framework, PostgreSQL. Les autres projets : [kado-web](https://github.com/kryshandy/kado-web) et [kado-mobile](https://github.com/kryshandy/kado-mobile).
 
-## Rester synchronisé
+## Installer
 
-Les échanges entre les trois projets sont décrits dans [contrats/README.md](contrats/README.md). Les tests échouent dès qu’une route, un code ou une réponse ne correspond plus.
+Il faut Python 3.12 ou plus récent et PostgreSQL 16 ou plus récent.
+
+Créez la base, avec votre mot de passe à la place de l'exemple :
+
+```powershell
+& "C:\Program Files\PostgreSQL\18\bin\psql.exe" -U postgres -c "CREATE ROLE kado LOGIN CREATEDB PASSWORD 'votre-mot-de-passe'" -c "CREATE DATABASE kado OWNER kado"
+```
+
+```powershell
+python -m venv .venv
+```
+
+```powershell
+.venv\Scripts\python -m pip install -r requirements.txt
+```
+
+Copiez `.env.example` en `.env`, puis remplissez-le (voir « Réglages »).
+
+```powershell
+.venv\Scripts\python manage.py migrate
+```
+
+```powershell
+.venv\Scripts\python manage.py seed_demo
+```
+
+```powershell
+.venv\Scripts\python manage.py runserver 0.0.0.0:8000
+```
+
+`http://localhost:8000/health` doit répondre `{"status": "up"}`.
+
+`seed_demo` crée des données inventées : commerçant `6 90 00 00 01`, client `6 90 00 00 02`, équipe Kado `6 90 00 00 09`. Le code de connexion s'affiche dans la fenêtre du serveur.
+
+## Réglages
+
+| Variable | Rôle |
+|---|---|
+| `SECRET_KEY` | Signe les sessions. 32 caractères au moins |
+| `TICKET_SECRET` | Chiffre les QR. 32 caractères au moins, différent de `SECRET_KEY` |
+| `TICKET_SECRET_PREVIOUS` | Ancienne clé des QR, acceptée pendant un changement |
+| `DATABASE_URL` | Connexion à PostgreSQL |
+| `DEBUG` | `true` sur votre ordinateur, `false` en ligne |
+| `ALLOWED_HOSTS` | Adresses du serveur |
+| `CORS_ORIGINS` | Sites autorisés à appeler l'API depuis une autre adresse |
+| `PUBLIC_URL` | Adresse du site, écrite dans les QR |
+| `NUM_PROXIES` | Nombre de relais devant Django. Un mauvais chiffre fausse les limites d'appels |
+| `CACHE_URL` | Redis, obligatoire dès qu'il y a plusieurs processus |
+| `SMS_BACKEND` | Classe d'envoi des SMS. En ligne, rien ne part tant qu'elle n'est pas écrite |
+
+Le fichier `.env` n'entre jamais dans Git.
+
+## Où se trouve quoi
+
+| Dossier | Contenu |
+|---|---|
+| `config` | Réglages, liste des routes, numéro de version |
+| `common` | QR chiffrés (`tokens.py`), messages d'erreur (`errors.py`), contrats (`contracts.py`) |
+| `accounts` | Comptes, codes SMS, suppression d'un compte |
+| `merchants` | Commerces, magasins, employés et leurs droits (`access.py`) |
+| `loyalty` | Forme d'une règle (`definition.py`), calcul pur (`rules.py`), application à un achat (`engine.py`) |
+| `ledger` | Tickets, points, cadeaux, annulations |
+| `offline` | Appareils autorisés, ventes faites sans réseau |
+| `sharing` | Ce que le client accepte de montrer |
+| `partner` | API des logiciels de caisse, clés, import de fichier |
+| `backoffice` | Équipe Kado, alertes, journal, commandes `contrats` et `seed_demo` |
+| `contrats` | Ce que le web et le mobile attendent du serveur |
+| `tests` | Un fichier par sujet |
+
+## Règles à ne jamais casser
+
+1. **Un ticket donne des points une fois.** Tout crédit passe par `credit_ticket`, qui verrouille le ticket.
+2. **Le passé ne se modifie pas.** Achats, écritures, consentements et journal sont en ajout seul, gardés par un déclencheur PostgreSQL. Une erreur se corrige par une écriture inverse.
+3. **Une règle publiée ne change pas.** On publie une nouvelle version.
+4. **Un seul endroit décide de ce qu'une boutique voit d'un client** : `visible_profile`, dans `sharing/services.py`.
+5. **Le commerce vient de la base**, jamais de la seule demande : `current_staff`, dans `merchants/access.py`.
+6. **Une route est fermée par défaut.** L'ouvrir au public se demande explicitement.
+
+## Tester
+
+```powershell
+.venv\Scripts\python manage.py test
+```
+
+Les tests utilisent une vraie base PostgreSQL, dont un essai avec plusieurs scans simultanés du même ticket.
+
+Pour contrôler les trois projets d'un coup, quand ils sont côte à côte :
+
+```powershell
+powershell -ExecutionPolicy Bypass -File verifier.ps1
+```
+
+## Rester synchronisé avec le web et le mobile
+
+Ce projet possède les contrats. Après tout changement de route, de code d'erreur, de liste de valeurs ou de réponse, suivez [contrats/README.md](contrats/README.md). La commande à retenir :
+
+```powershell
+.venv\Scripts\python manage.py contrats
+```
+
+## Mettre en ligne
+
+1. Serveur Linux avec PostgreSQL, Redis et nginx. Le modèle nginx est dans `kado-web`, fichier `nginx.conf.exemple`.
+2. Dans `.env` : `DEBUG=false`, des secrets neufs, `ALLOWED_HOSTS`, `PUBLIC_URL` en https, `CACHE_URL`.
+3. Écrire la classe du fournisseur de SMS dans `accounts/sms.py`, puis la déclarer dans `SMS_BACKEND`.
+4. `python manage.py migrate`, puis `gunicorn config.wsgi`.
+5. Ne jamais lancer `seed_demo` : la commande refuse de toute façon hors développement.
+6. Programmer une sauvegarde chiffrée chaque jour, et essayer de la restaurer.
+
+Le serveur se met en ligne **avant** le web et le mobile.
+
+## Commits
+
+Une phrase qui commence par un verbe au présent : « Ajoute… », « Corrige… », « Documente… ». Un sujet par commit. Un changement de contrat donne un commit dans chaque dépôt touché.
