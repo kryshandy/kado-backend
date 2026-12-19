@@ -23,6 +23,18 @@ class StoreSerializer(serializers.ModelSerializer):
     class Meta:
         model = Store
         fields = ['id', 'name', 'address', 'latitude', 'longitude']
+        extra_kwargs = {'latitude': {'coerce_to_string': False}, 'longitude': {'coerce_to_string': False}}
+
+    def validate(self, data):
+        if not {'latitude', 'longitude'} & data.keys():
+            return data
+        latitude, longitude = data.get('latitude'), data.get('longitude')
+        if (latitude is None) != (longitude is None):
+            raise serializers.ValidationError('Donnez la latitude et la longitude ensemble')
+        # Limites du Cameroun : attrape aussi les deux nombres inversés, l'erreur la plus courante.
+        if latitude is not None and not (1.6 <= latitude <= 13.1 and 8.4 <= longitude <= 16.2):
+            raise serializers.ValidationError('Cette position n’est pas au Cameroun. Vérifiez l’ordre : latitude, puis longitude')
+        return data
 
 
 class StaffSerializer(serializers.Serializer):
@@ -103,6 +115,17 @@ class StoresView(APIView):
                 raise KadoError('PLAN_LIMIT')
             data.save(merchant=merchant)
         return Response(data.data, status=201)
+
+
+class StoreView(APIView):
+    def patch(self, request, store_id):
+        store = current_staff(request, [Staff.Role.OWNER]).merchant.stores.filter(pk=store_id).first()
+        if store is None:
+            raise KadoError('NOT_FOUND')
+        data = StoreSerializer(store, data=request.data, partial=True)
+        _valid(data)
+        data.save()
+        return Response(data.data)
 
 
 def describe_staff(s):
