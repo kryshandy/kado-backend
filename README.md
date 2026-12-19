@@ -55,6 +55,8 @@ Copiez `.env.example` en `.env`, puis remplissez-le (voir « Réglages »).
 | `NUM_PROXIES` | Nombre de relais devant Django. Un mauvais chiffre fausse les limites d'appels |
 | `CACHE_URL` | Redis, obligatoire dès qu'il y a plusieurs processus |
 | `SMS_BACKEND` | Classe d'envoi des SMS. En ligne, rien ne part tant qu'elle n'est pas écrite |
+| `PUSH_PRIVATE_KEY` | Signe les rappels du site. Se crée avec `manage.py rappels --creer-cle`. Vide : pas de rappel sur le site |
+| `PUSH_CONTACT` | Adresse de contact donnée aux services de notification |
 
 Le fichier `.env` n'entre jamais dans Git.
 
@@ -70,6 +72,8 @@ Le fichier `.env` n'entre jamais dans Git.
 | `ledger` | Tickets, points, cadeaux, annulations |
 | `offline` | Appareils autorisés, ventes faites sans réseau |
 | `sharing` | Ce que le client accepte de montrer |
+| `reminders` | Réglages des rappels, choix du message (`rules.py`), envoi chiffré aux navigateurs (`push.py`), commande `rappels` |
+| `activity` | Ouvertures, rappels et passages des clients qui l'acceptent, totaux, commande `activite` |
 | `partner` | API des logiciels de caisse, clés, import de fichier |
 | `backoffice` | Équipe Kado, alertes, journal, commandes `contrats` et `seed_demo` |
 | `contrats` | Ce que le web et le mobile attendent du serveur |
@@ -82,7 +86,9 @@ Le fichier `.env` n'entre jamais dans Git.
 3. **Une règle publiée ne change pas.** On publie une nouvelle version.
 4. **Un seul endroit décide de ce qu'une boutique voit d'un client** : `visible_profile`, dans `sharing/services.py`.
 5. **Le commerce vient de la base**, jamais de la seule demande : `current_staff`, dans `merchants/access.py`.
-6. **Une route est fermée par défaut.** L'ouvrir au public se demande explicitement.
+6. **La position d'un client n'entre jamais ici.** Seuls les magasins ont une position.
+7. **Pas d'activité sans accord, pas de chiffre sur moins de 5 clients.** Tout passe par `activity/services.py`.
+8. **Une route est fermée par défaut.** L'ouvrir au public se demande explicitement.
 
 ## Tester
 
@@ -112,8 +118,9 @@ Ce projet possède les contrats. Après tout changement de route, de code d'erre
 2. Dans `.env` : `DEBUG=false`, des secrets neufs, `ALLOWED_HOSTS`, `PUBLIC_URL` en https, `CACHE_URL`.
 3. Écrire la classe du fournisseur de SMS dans `accounts/sms.py`, puis la déclarer dans `SMS_BACKEND`.
 4. `python manage.py migrate`, puis `gunicorn config.wsgi`.
-5. Ne jamais lancer `seed_demo` : la commande refuse de toute façon hors développement.
-6. Programmer une sauvegarde chiffrée chaque jour, et essayer de la restaurer.
+5. Programmer `manage.py rappels` chaque minute et `manage.py activite` chaque nuit.
+6. Ne jamais lancer `seed_demo` : la commande refuse de toute façon hors développement.
+7. Programmer une sauvegarde chiffrée chaque jour, et essayer de la restaurer.
 
 Le serveur se met en ligne **avant** le web et le mobile.
 
