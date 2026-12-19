@@ -1,5 +1,5 @@
 {
-  "version": "0.1.0",
+  "version": "0.2.0",
   "routes": {
     "/auth/code": [
       "POST"
@@ -45,6 +45,17 @@
     "/me/rewards/{}/confirm": [
       "POST"
     ],
+    "/me/reminders": [
+      "GET",
+      "PATCH"
+    ],
+    "/me/reminders/browsers": [
+      "DELETE",
+      "POST"
+    ],
+    "/me/activity": [
+      "POST"
+    ],
     "/me/receipts": [
       "POST"
     ],
@@ -76,9 +87,15 @@
     "/merchant/statistics": [
       "GET"
     ],
+    "/merchant/activity": [
+      "GET"
+    ],
     "/merchant/stores": [
       "GET",
       "POST"
+    ],
+    "/merchant/stores/{}": [
+      "PATCH"
     ],
     "/merchant/team": [
       "GET",
@@ -125,6 +142,9 @@
       "POST"
     ],
     "/admin/overview": [
+      "GET"
+    ],
+    "/admin/activity": [
       "GET"
     ],
     "/admin/merchants": [
@@ -281,6 +301,22 @@
       "NOTIFICATIONS",
       "SMS",
       "WHATSAPP"
+    ],
+    "frequence": [
+      "DAILY",
+      "WEEKLY",
+      "MONTHLY"
+    ],
+    "evenement": [
+      "APP_OPENED",
+      "REMINDER_SENT",
+      "REMINDER_OPENED",
+      "NEARBY_SENT",
+      "NEARBY_OPENED"
+    ],
+    "source": [
+      "APP",
+      "SITE"
     ],
     "regle": [
       "DRAFT",

@@ -1,0 +1,27 @@
+[
+  {
+    "nom": "un cadeau attend : il passe avant tout, le plus pressé d’abord",
+    "carte": {"merchant": {"id": "b2", "name": "Salon Élégance", "status": "ACTIVE"}, "reminders": true, "programs": [{"value": 9, "next": 10, "unit": "STAMPS"}], "rewards": [{"label": "un soin offert", "expiresAt": "2027-02-20T12:00:00Z"}, {"label": "une coupe offerte", "expiresAt": "2027-01-21T22:00:00Z"}]},
+    "attendu": {"title": "Vous êtes à côté de Salon Élégance", "body": "Une coupe offerte vous attend."}
+  },
+  {
+    "nom": "cadeau proche",
+    "carte": {"merchant": {"id": "a1", "name": "Jus Fraîcheur", "status": "ACTIVE"}, "reminders": true, "programs": [{"value": 8, "next": 10, "unit": "STAMPS"}], "rewards": []},
+    "attendu": {"title": "Vous êtes à côté de Jus Fraîcheur", "body": "Encore 2 tampons pour votre cadeau."}
+  },
+  {
+    "nom": "encore loin du cadeau : on ne dérange pas",
+    "carte": {"merchant": {"id": "a1", "name": "Jus Fraîcheur", "status": "ACTIVE"}, "reminders": true, "programs": [{"value": 2, "next": 10, "unit": "STAMPS"}], "rewards": []},
+    "attendu": null
+  },
+  {
+    "nom": "boutique non autorisée",
+    "carte": {"merchant": {"id": "a1", "name": "Jus Fraîcheur", "status": "ACTIVE"}, "reminders": false, "programs": [{"value": 9, "next": 10, "unit": "STAMPS"}], "rewards": []},
+    "attendu": null
+  },
+  {
+    "nom": "boutique suspendue",
+    "carte": {"merchant": {"id": "a1", "name": "Jus Fraîcheur", "status": "SUSPENDED"}, "reminders": true, "programs": [{"value": 9, "next": 10, "unit": "STAMPS"}], "rewards": []},
+    "attendu": null
+  }
+]

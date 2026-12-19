@@ -1,11 +1,15 @@
 """Le serveur tient-il ce qu'il a promis au web et au mobile ? Voir contrats/README.md."""
 import json
 import os
+from uuid import uuid4
 
-from django.test import SimpleTestCase, TestCase
+from django.test import SimpleTestCase, TestCase, override_settings
+from django.utils import timezone
 from rest_framework.renderers import JSONRenderer
 
 from accounts.models import User
+from activity.models import Event
+from activity.services import summarize
 from backoffice.models import Alert
 from common.contracts import FOLDER, build, dump, read, shape
 from loyalty.models import ProgramVersion
@@ -19,6 +23,7 @@ class ApiContractTest(SimpleTestCase):
         self.assertEqual(read('api.json'), json.loads(dump(build())), 'Lancez « manage.py contrats »')
 
 
+@override_settings(PUSH_PRIVATE_KEY='')  # même réponse, que l'ordinateur ait une clé ou non
 class ResponsesTest(TestCase):
     """Rejoue une petite histoire, puis compare la forme de chaque réponse à contrats/reponses.json.
 
@@ -73,14 +78,20 @@ class ResponsesTest(TestCase):
         sharing = f'/me/shops/{merchant.id}/sharing'
         do(client, 'patch', sharing, {'FIRST_NAME': True, 'PHONE': True, 'BIRTHDAY': True, 'SEX': True})
 
-        for path in ('/me', '/me/cards', '/me/history', '/me/devices', '/shops'):
+        do(client, 'patch', '/me/reminders', {'enabled': True, 'frequency': 'DAILY', 'allShops': True, 'activity': True})
+        keep(client, 'client', 'post', '/me/activity', {'source': 'APP', 'events': [{'id': str(uuid4()), 'kind': 'REMINDER_SENT', 'at': timezone.now().isoformat(), 'merchantId': str(merchant.id)}]})
+        for _ in range(5):
+            other = Shop.user()
+            Event.objects.create(id=uuid4(), user=other, merchant=merchant, kind='REMINDER_SENT', source='APP', occurred_at=timezone.now())
+        summarize()
+        for path in ('/me', '/me/cards', '/me/history', '/me/devices', '/me/reminders', '/shops'):
             keep(client, 'client', 'get', path)
         keep(client, 'client', 'get', sharing, name='/me/shops/{}/sharing')
         keep(client, 'client', 'post', f'/me/rewards/{unlocked[0]["id"]}/show', name='/me/rewards/{}/show')
-        for path in ('/me', '/merchant', '/merchant/statistics', '/merchant/stores', '/merchant/team', '/merchant/transactions',
+        for path in ('/me', '/merchant', '/merchant/statistics', '/merchant/activity', '/merchant/stores', '/merchant/team', '/merchant/transactions',
                      '/merchant/clients', '/merchant/programs', '/merchant/terminals', '/merchant/api-keys'):
             keep(owner, 'commerce', 'get', path)
-        for path in ('/me', '/admin/overview', '/admin/merchants', '/admin/transactions', '/admin/alerts', '/admin/devices',
+        for path in ('/me', '/admin/overview', '/admin/activity', '/admin/merchants', '/admin/transactions', '/admin/alerts', '/admin/devices',
                      '/admin/team', '/admin/api-keys', '/admin/audit'):
             keep(admin, 'admin', 'get', path)
         keep(admin, 'admin', 'post', '/admin/clients/search', {'phone': client.phone, 'reason': 'A perdu son téléphone'})

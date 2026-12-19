@@ -1,0 +1,793 @@
+[
+  {
+    "nom": "rappels coupés",
+    "cartes": [
+      {
+        "merchant": {
+          "id": "a1",
+          "name": "Jus Fraîcheur",
+          "status": "ACTIVE"
+        },
+        "programs": [
+          {
+            "value": 9,
+            "next": 10,
+            "unit": "STAMPS",
+            "text": "Après 10 achats : un jus offert."
+          }
+        ],
+        "rewards": [],
+        "reminders": true,
+        "lastVisit": "2027-01-02T12:00:00Z"
+      }
+    ],
+    "reglages": {
+      "enabled": false,
+      "frequency": "WEEKLY",
+      "weekday": 6,
+      "time": "10:00",
+      "gifts": true,
+      "nearby": false
+    },
+    "debut": "2027-01-04T06:00:00Z",
+    "fin": "2027-01-31T06:00:00Z",
+    "attendu": []
+  },
+  {
+    "nom": "cadeau proche, chaque samedi",
+    "cartes": [
+      {
+        "merchant": {
+          "id": "a1",
+          "name": "Jus Fraîcheur",
+          "status": "ACTIVE"
+        },
+        "programs": [
+          {
+            "value": 4,
+            "next": 10,
+            "unit": "STAMPS",
+            "text": "Après 10 achats : un jus offert."
+          }
+        ],
+        "rewards": [],
+        "reminders": true,
+        "lastVisit": "2027-01-02T12:00:00Z"
+      },
+      {
+        "merchant": {
+          "id": "b2",
+          "name": "Salon Élégance",
+          "status": "ACTIVE"
+        },
+        "programs": [
+          {
+            "value": 8,
+            "next": 10,
+            "unit": "STAMPS",
+            "text": "Après 10 achats : un jus offert."
+          }
+        ],
+        "rewards": [],
+        "reminders": true,
+        "lastVisit": "2027-01-02T12:00:00Z"
+      }
+    ],
+    "reglages": {
+      "enabled": true,
+      "frequency": "WEEKLY",
+      "weekday": 6,
+      "time": "10:00",
+      "gifts": true,
+      "nearby": false
+    },
+    "debut": "2027-01-04T06:00:00Z",
+    "fin": "2027-01-18T06:00:00Z",
+    "attendu": [
+      {
+        "at": "2027-01-09T10:00:00+01:00",
+        "title": "Votre cadeau approche",
+        "body": "Encore 2 tampons chez Salon Élégance.",
+        "path": "/app/cartes/b2",
+        "merchantId": "b2"
+      },
+      {
+        "at": "2027-01-16T10:00:00+01:00",
+        "title": "Votre cadeau approche",
+        "body": "Encore 2 tampons chez Salon Élégance.",
+        "path": "/app/cartes/b2",
+        "merchantId": "b2"
+      }
+    ]
+  },
+  {
+    "nom": "encore un seul tampon",
+    "cartes": [
+      {
+        "merchant": {
+          "id": "a1",
+          "name": "Jus Fraîcheur",
+          "status": "ACTIVE"
+        },
+        "programs": [
+          {
+            "value": 9,
+            "next": 10,
+            "unit": "STAMPS",
+            "text": "Après 10 achats : un jus offert."
+          }
+        ],
+        "rewards": [],
+        "reminders": true,
+        "lastVisit": "2027-01-02T12:00:00Z"
+      }
+    ],
+    "reglages": {
+      "enabled": true,
+      "frequency": "WEEKLY",
+      "weekday": 6,
+      "time": "10:00",
+      "gifts": true,
+      "nearby": false
+    },
+    "debut": "2027-01-04T06:00:00Z",
+    "fin": "2027-01-10T06:00:00Z",
+    "attendu": [
+      {
+        "at": "2027-01-09T10:00:00+01:00",
+        "title": "Votre cadeau approche",
+        "body": "Encore 1 tampon chez Jus Fraîcheur.",
+        "path": "/app/cartes/a1",
+        "merchantId": "a1"
+      }
+    ]
+  },
+  {
+    "nom": "points",
+    "cartes": [
+      {
+        "merchant": {
+          "id": "c3",
+          "name": "Marché Horizon",
+          "status": "ACTIVE"
+        },
+        "programs": [
+          {
+            "value": 1500,
+            "next": 2000,
+            "unit": "POINTS",
+            "text": "Après 10 achats : un jus offert."
+          }
+        ],
+        "rewards": [],
+        "reminders": true,
+        "lastVisit": "2027-01-02T12:00:00Z"
+      }
+    ],
+    "reglages": {
+      "enabled": true,
+      "frequency": "WEEKLY",
+      "weekday": 6,
+      "time": "10:00",
+      "gifts": true,
+      "nearby": false
+    },
+    "debut": "2027-01-04T06:00:00Z",
+    "fin": "2027-01-10T06:00:00Z",
+    "attendu": [
+      {
+        "at": "2027-01-09T10:00:00+01:00",
+        "title": "Votre cadeau approche",
+        "body": "Encore 500 points chez Marché Horizon.",
+        "path": "/app/cartes/c3",
+        "merchantId": "c3"
+      }
+    ]
+  },
+  {
+    "nom": "montant cumulé",
+    "cartes": [
+      {
+        "merchant": {
+          "id": "c3",
+          "name": "Marché Horizon",
+          "status": "ACTIVE"
+        },
+        "programs": [
+          {
+            "value": 62000,
+            "next": 100000,
+            "unit": "CUMULATIVE_AMOUNT",
+            "text": "Après 10 achats : un jus offert."
+          }
+        ],
+        "rewards": [],
+        "reminders": true,
+        "lastVisit": "2027-01-02T12:00:00Z"
+      }
+    ],
+    "reglages": {
+      "enabled": true,
+      "frequency": "WEEKLY",
+      "weekday": 6,
+      "time": "10:00",
+      "gifts": true,
+      "nearby": false
+    },
+    "debut": "2027-01-04T06:00:00Z",
+    "fin": "2027-01-10T06:00:00Z",
+    "attendu": [
+      {
+        "at": "2027-01-09T10:00:00+01:00",
+        "title": "Votre cadeau approche",
+        "body": "Encore 38 000 FCFA chez Marché Horizon.",
+        "path": "/app/cartes/c3",
+        "merchantId": "c3"
+      }
+    ]
+  },
+  {
+    "nom": "rien d’utile à dire : aucun rappel",
+    "cartes": [
+      {
+        "merchant": {
+          "id": "a1",
+          "name": "Jus Fraîcheur",
+          "status": "ACTIVE"
+        },
+        "programs": [
+          {
+            "value": 2,
+            "next": 10,
+            "unit": "STAMPS",
+            "text": "Après 10 achats : un jus offert."
+          }
+        ],
+        "rewards": [],
+        "reminders": true,
+        "lastVisit": "2027-01-02T12:00:00Z"
+      }
+    ],
+    "reglages": {
+      "enabled": true,
+      "frequency": "WEEKLY",
+      "weekday": 6,
+      "time": "10:00",
+      "gifts": true,
+      "nearby": false
+    },
+    "debut": "2027-01-04T06:00:00Z",
+    "fin": "2027-01-18T06:00:00Z",
+    "attendu": []
+  },
+  {
+    "nom": "boutique non autorisée ou suspendue : rien",
+    "cartes": [
+      {
+        "merchant": {
+          "id": "a1",
+          "name": "Jus Fraîcheur",
+          "status": "ACTIVE"
+        },
+        "programs": [
+          {
+            "value": 9,
+            "next": 10,
+            "unit": "STAMPS",
+            "text": "Après 10 achats : un jus offert."
+          }
+        ],
+        "rewards": [],
+        "reminders": false,
+        "lastVisit": "2027-01-02T12:00:00Z"
+      },
+      {
+        "merchant": {
+          "id": "d4",
+          "name": "Boutique Fermée",
+          "status": "SUSPENDED"
+        },
+        "programs": [
+          {
+            "value": 9,
+            "next": 10,
+            "unit": "STAMPS",
+            "text": "Après 10 achats : un jus offert."
+          }
+        ],
+        "rewards": [],
+        "reminders": true,
+        "lastVisit": "2027-01-02T12:00:00Z"
+      }
+    ],
+    "reglages": {
+      "enabled": true,
+      "frequency": "WEEKLY",
+      "weekday": 6,
+      "time": "10:00",
+      "gifts": true,
+      "nearby": false
+    },
+    "debut": "2027-01-04T06:00:00Z",
+    "fin": "2027-01-18T06:00:00Z",
+    "attendu": []
+  },
+  {
+    "nom": "un cadeau attend, puis il expire : alertes à 7 jours et à 1 jour",
+    "cartes": [
+      {
+        "merchant": {
+          "id": "b2",
+          "name": "Salon Élégance",
+          "status": "ACTIVE"
+        },
+        "programs": [
+          {
+            "value": 8,
+            "next": 10,
+            "unit": "STAMPS",
+            "text": "Après 10 achats : un jus offert."
+          }
+        ],
+        "rewards": [
+          {
+            "label": "une coupe offerte",
+            "expiresAt": "2027-01-21T22:00:00Z"
+          }
+        ],
+        "reminders": true,
+        "lastVisit": "2027-01-02T12:00:00Z"
+      }
+    ],
+    "reglages": {
+      "enabled": true,
+      "frequency": "WEEKLY",
+      "weekday": 6,
+      "time": "10:00",
+      "gifts": true,
+      "nearby": false
+    },
+    "debut": "2027-01-04T06:00:00Z",
+    "fin": "2027-01-31T06:00:00Z",
+    "attendu": [
+      {
+        "at": "2027-01-09T10:00:00+01:00",
+        "title": "Un cadeau vous attend",
+        "body": "Une coupe offerte chez Salon Élégance, jusqu’au 21 janvier.",
+        "path": "/app/cadeaux",
+        "merchantId": "b2"
+      },
+      {
+        "at": "2027-01-14T10:00:00+01:00",
+        "title": "Votre cadeau expire dans 7 jours",
+        "body": "Une coupe offerte chez Salon Élégance.",
+        "path": "/app/cadeaux",
+        "merchantId": "b2"
+      },
+      {
+        "at": "2027-01-16T10:00:00+01:00",
+        "title": "Un cadeau vous attend",
+        "body": "Une coupe offerte chez Salon Élégance, jusqu’au 21 janvier.",
+        "path": "/app/cadeaux",
+        "merchantId": "b2"
+      },
+      {
+        "at": "2027-01-20T10:00:00+01:00",
+        "title": "Votre cadeau expire demain",
+        "body": "Une coupe offerte chez Salon Élégance.",
+        "path": "/app/cadeaux",
+        "merchantId": "b2"
+      },
+      {
+        "at": "2027-01-23T10:00:00+01:00",
+        "title": "Votre cadeau approche",
+        "body": "Encore 2 tampons chez Salon Élégance.",
+        "path": "/app/cartes/b2",
+        "merchantId": "b2"
+      },
+      {
+        "at": "2027-01-30T10:00:00+01:00",
+        "title": "Votre cadeau approche",
+        "body": "Encore 2 tampons chez Salon Élégance.",
+        "path": "/app/cartes/b2",
+        "merchantId": "b2"
+      }
+    ]
+  },
+  {
+    "nom": "alertes d’expiration coupées",
+    "cartes": [
+      {
+        "merchant": {
+          "id": "b2",
+          "name": "Salon Élégance",
+          "status": "ACTIVE"
+        },
+        "programs": [],
+        "rewards": [
+          {
+            "label": "une coupe offerte",
+            "expiresAt": "2027-01-21T22:00:00Z"
+          }
+        ],
+        "reminders": true,
+        "lastVisit": "2027-01-02T12:00:00Z"
+      }
+    ],
+    "reglages": {
+      "enabled": true,
+      "frequency": "WEEKLY",
+      "weekday": 6,
+      "time": "10:00",
+      "gifts": false,
+      "nearby": false
+    },
+    "debut": "2027-01-04T06:00:00Z",
+    "fin": "2027-01-31T06:00:00Z",
+    "attendu": [
+      {
+        "at": "2027-01-09T10:00:00+01:00",
+        "title": "Un cadeau vous attend",
+        "body": "Une coupe offerte chez Salon Élégance, jusqu’au 21 janvier.",
+        "path": "/app/cadeaux",
+        "merchantId": "b2"
+      },
+      {
+        "at": "2027-01-16T10:00:00+01:00",
+        "title": "Un cadeau vous attend",
+        "body": "Une coupe offerte chez Salon Élégance, jusqu’au 21 janvier.",
+        "path": "/app/cadeaux",
+        "merchantId": "b2"
+      }
+    ]
+  },
+  {
+    "nom": "plusieurs cadeaux : le plus pressé est nommé",
+    "cartes": [
+      {
+        "merchant": {
+          "id": "b2",
+          "name": "Salon Élégance",
+          "status": "ACTIVE"
+        },
+        "programs": [],
+        "rewards": [
+          {
+            "label": "une coupe offerte",
+            "expiresAt": "2027-02-20T12:00:00Z"
+          }
+        ],
+        "reminders": true,
+        "lastVisit": "2027-01-02T12:00:00Z"
+      },
+      {
+        "merchant": {
+          "id": "a1",
+          "name": "Jus Fraîcheur",
+          "status": "ACTIVE"
+        },
+        "programs": [],
+        "rewards": [
+          {
+            "label": "un jus offert",
+            "expiresAt": "2027-02-10T12:00:00Z"
+          }
+        ],
+        "reminders": true,
+        "lastVisit": "2027-01-02T12:00:00Z"
+      }
+    ],
+    "reglages": {
+      "enabled": true,
+      "frequency": "WEEKLY",
+      "weekday": 6,
+      "time": "10:00",
+      "gifts": true,
+      "nearby": false
+    },
+    "debut": "2027-01-04T06:00:00Z",
+    "fin": "2027-01-10T06:00:00Z",
+    "attendu": [
+      {
+        "at": "2027-01-09T10:00:00+01:00",
+        "title": "2 cadeaux vous attendent",
+        "body": "Le premier, un jus offert chez Jus Fraîcheur, expire le 10 février.",
+        "path": "/app/cadeaux",
+        "merchantId": "a1"
+      }
+    ]
+  },
+  {
+    "nom": "deux cadeaux expirent le même jour",
+    "cartes": [
+      {
+        "merchant": {
+          "id": "b2",
+          "name": "Salon Élégance",
+          "status": "ACTIVE"
+        },
+        "programs": [],
+        "rewards": [
+          {
+            "label": "une coupe offerte",
+            "expiresAt": "2027-01-12T15:00:00Z"
+          }
+        ],
+        "reminders": true,
+        "lastVisit": "2027-01-02T12:00:00Z"
+      },
+      {
+        "merchant": {
+          "id": "a1",
+          "name": "Jus Fraîcheur",
+          "status": "ACTIVE"
+        },
+        "programs": [],
+        "rewards": [
+          {
+            "label": "un jus offert",
+            "expiresAt": "2027-01-12T12:00:00Z"
+          }
+        ],
+        "reminders": true,
+        "lastVisit": "2027-01-02T12:00:00Z"
+      }
+    ],
+    "reglages": {
+      "enabled": true,
+      "frequency": "WEEKLY",
+      "weekday": 6,
+      "time": "10:00",
+      "gifts": true,
+      "nearby": false
+    },
+    "debut": "2027-01-04T06:00:00Z",
+    "fin": "2027-01-06T06:00:00Z",
+    "attendu": [
+      {
+        "at": "2027-01-05T10:00:00+01:00",
+        "title": "2 cadeaux expirent bientôt",
+        "body": "Le premier, un jus offert chez Jus Fraîcheur, le 12 janvier.",
+        "path": "/app/cadeaux",
+        "merchantId": "a1"
+      }
+    ]
+  },
+  {
+    "nom": "un cadeau expiré à l’heure du rappel ne compte plus",
+    "cartes": [
+      {
+        "merchant": {
+          "id": "a1",
+          "name": "Jus Fraîcheur",
+          "status": "ACTIVE"
+        },
+        "programs": [],
+        "rewards": [
+          {
+            "label": "un jus offert",
+            "expiresAt": "2027-01-09T08:59:00Z"
+          }
+        ],
+        "reminders": true,
+        "lastVisit": "2027-01-02T12:00:00Z"
+      }
+    ],
+    "reglages": {
+      "enabled": true,
+      "frequency": "WEEKLY",
+      "weekday": 6,
+      "time": "10:00",
+      "gifts": false,
+      "nearby": false
+    },
+    "debut": "2027-01-04T06:00:00Z",
+    "fin": "2027-01-10T06:00:00Z",
+    "attendu": []
+  },
+  {
+    "nom": "minuit est celui du Cameroun",
+    "cartes": [
+      {
+        "merchant": {
+          "id": "a1",
+          "name": "Jus Fraîcheur",
+          "status": "ACTIVE"
+        },
+        "programs": [],
+        "rewards": [
+          {
+            "label": "un jus offert",
+            "expiresAt": "2027-01-12T23:30:00Z"
+          }
+        ],
+        "reminders": true,
+        "lastVisit": "2027-01-02T12:00:00Z"
+      }
+    ],
+    "reglages": {
+      "enabled": true,
+      "frequency": "MONTHLY",
+      "weekday": 7,
+      "time": "10:00",
+      "gifts": true,
+      "nearby": false
+    },
+    "debut": "2027-01-04T06:00:00Z",
+    "fin": "2027-01-13T06:00:00Z",
+    "attendu": [
+      {
+        "at": "2027-01-06T10:00:00+01:00",
+        "title": "Votre cadeau expire dans 7 jours",
+        "body": "Un jus offert chez Jus Fraîcheur.",
+        "path": "/app/cadeaux",
+        "merchantId": "a1"
+      },
+      {
+        "at": "2027-01-12T10:00:00+01:00",
+        "title": "Votre cadeau expire demain",
+        "body": "Un jus offert chez Jus Fraîcheur.",
+        "path": "/app/cadeaux",
+        "merchantId": "a1"
+      }
+    ]
+  },
+  {
+    "nom": "boutique oubliée depuis 30 jours",
+    "cartes": [
+      {
+        "merchant": {
+          "id": "a1",
+          "name": "Jus Fraîcheur",
+          "status": "ACTIVE"
+        },
+        "programs": [
+          {
+            "value": 1,
+            "next": 10,
+            "unit": "STAMPS",
+            "text": "Après 10 achats : un jus offert."
+          }
+        ],
+        "rewards": [],
+        "reminders": true,
+        "lastVisit": "2026-12-01T12:00:00Z"
+      },
+      {
+        "merchant": {
+          "id": "b2",
+          "name": "Salon Élégance",
+          "status": "ACTIVE"
+        },
+        "programs": [
+          {
+            "value": 1,
+            "next": 10,
+            "unit": "STAMPS",
+            "text": "Après 10 achats : un jus offert."
+          }
+        ],
+        "rewards": [],
+        "reminders": true,
+        "lastVisit": null
+      }
+    ],
+    "reglages": {
+      "enabled": true,
+      "frequency": "WEEKLY",
+      "weekday": 6,
+      "time": "10:00",
+      "gifts": true,
+      "nearby": false
+    },
+    "debut": "2027-01-04T06:00:00Z",
+    "fin": "2027-01-10T06:00:00Z",
+    "attendu": [
+      {
+        "at": "2027-01-09T10:00:00+01:00",
+        "title": "Jus Fraîcheur vous attend",
+        "body": "Après 10 achats : un jus offert.",
+        "path": "/app/cartes/a1",
+        "merchantId": "a1"
+      }
+    ]
+  },
+  {
+    "nom": "chaque mois : le premier jour choisi",
+    "cartes": [
+      {
+        "merchant": {
+          "id": "a1",
+          "name": "Jus Fraîcheur",
+          "status": "ACTIVE"
+        },
+        "programs": [
+          {
+            "value": 8,
+            "next": 10,
+            "unit": "STAMPS",
+            "text": "Après 10 achats : un jus offert."
+          }
+        ],
+        "rewards": [],
+        "reminders": true,
+        "lastVisit": "2027-01-02T12:00:00Z"
+      }
+    ],
+    "reglages": {
+      "enabled": true,
+      "frequency": "MONTHLY",
+      "weekday": 5,
+      "time": "18:30",
+      "gifts": true,
+      "nearby": false
+    },
+    "debut": "2027-01-04T06:00:00Z",
+    "fin": "2027-03-31T06:00:00Z",
+    "attendu": [
+      {
+        "at": "2027-02-05T18:30:00+01:00",
+        "title": "Votre cadeau approche",
+        "body": "Encore 2 tampons chez Jus Fraîcheur.",
+        "path": "/app/cartes/a1",
+        "merchantId": "a1"
+      },
+      {
+        "at": "2027-03-05T18:30:00+01:00",
+        "title": "Votre cadeau approche",
+        "body": "Encore 2 tampons chez Jus Fraîcheur.",
+        "path": "/app/cartes/a1",
+        "merchantId": "a1"
+      }
+    ]
+  },
+  {
+    "nom": "chaque jour, et l’heure de départ est exclue",
+    "cartes": [
+      {
+        "merchant": {
+          "id": "a1",
+          "name": "Jus Fraîcheur",
+          "status": "ACTIVE"
+        },
+        "programs": [
+          {
+            "value": 8,
+            "next": 10,
+            "unit": "STAMPS",
+            "text": "Après 10 achats : un jus offert."
+          }
+        ],
+        "rewards": [],
+        "reminders": true,
+        "lastVisit": "2027-01-02T12:00:00Z"
+      }
+    ],
+    "reglages": {
+      "enabled": true,
+      "frequency": "DAILY",
+      "weekday": 6,
+      "time": "08:00",
+      "gifts": true,
+      "nearby": false
+    },
+    "debut": "2027-01-04T07:00:00Z",
+    "fin": "2027-01-06T07:00:00Z",
+    "attendu": [
+      {
+        "at": "2027-01-05T08:00:00+01:00",
+        "title": "Votre cadeau approche",
+        "body": "Encore 2 tampons chez Jus Fraîcheur.",
+        "path": "/app/cartes/a1",
+        "merchantId": "a1"
+      },
+      {
+        "at": "2027-01-06T08:00:00+01:00",
+        "title": "Votre cadeau approche",
+        "body": "Encore 2 tampons chez Jus Fraîcheur.",
+        "path": "/app/cartes/a1",
+        "merchantId": "a1"
+      }
+    ]
+  }
+]
