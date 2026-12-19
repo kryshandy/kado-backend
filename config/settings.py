@@ -42,6 +42,8 @@ INSTALLED_APPS = [
     'sharing',
     'backoffice',
     'partner',
+    'reminders',
+    'activity',
 ]
 
 MIDDLEWARE = [
@@ -97,6 +99,9 @@ if not DEBUG:
 
 # Réglages métier
 SMS_BACKEND = env('SMS_BACKEND', default='accounts.sms.ConsoleSms' if DEBUG else 'accounts.sms.NotConfigured')
+# Notifications du site installé. Clé : python manage.py rappels --creer-cle
+PUSH_PRIVATE_KEY = env('PUSH_PRIVATE_KEY', default='')
+PUSH_CONTACT = env('PUSH_CONTACT', default='') or PUBLIC_URL  # adresse donnée aux navigateurs en cas de problème
 TICKET_LIFETIME = timedelta(minutes=10)
 REWARD_CODE_LIFETIME = timedelta(minutes=10)
 OFFLINE_WINDOW = timedelta(hours=72)  # délai pour envoyer une vente faite sans réseau

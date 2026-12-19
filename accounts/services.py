@@ -9,6 +9,7 @@ from django.utils.module_loading import import_string
 from rest_framework_simplejwt.tokens import RefreshToken
 
 from common.errors import KadoError
+from reminders.models import ReminderSettings
 
 from .models import LoginCode, User
 
@@ -64,3 +65,6 @@ def delete_account(user):
     user.save()
     user.device_set.update(revoked_at=timezone.now())
     user.consent_set.all().delete()
+    user.pushsubscription_set.all().delete()
+    ReminderSettings.objects.filter(user=user).delete()
+    user.events.all().delete()

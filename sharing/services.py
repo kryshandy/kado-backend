@@ -46,6 +46,14 @@ def update_sharing(client, merchant_id, changes):
     return get_sharing(client, merchant_id)
 
 
+@transaction.atomic
+def allow_all_notifications(client, granted):
+    """Un seul geste pour toutes ses boutiques. Seuls les vrais changements entrent dans l'historique."""
+    for merchant_id in Card.objects.filter(client=client).values_list('merchant_id', flat=True):
+        if (Scope.NOTIFICATIONS in _granted(client, merchant_id)) != granted:
+            update_sharing(client, merchant_id, {Scope.NOTIFICATIONS.value: granted})
+
+
 def client_label(client, merchant_id):
     return get_sharing(client, merchant_id)['seenByShop']['label']
 

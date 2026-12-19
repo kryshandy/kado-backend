@@ -9,6 +9,7 @@ import re
 from django.conf import settings
 
 from accounts.models import User
+from activity.models import Event
 from backoffice.models import Alert
 from config import VERSION, urls
 from ledger.models import Reward, Transaction
@@ -19,6 +20,7 @@ from merchants.views import MerchantSerializer
 from offline.models import Device
 from offline.sync import STATUSES
 from partner.urls import urlpatterns as partner
+from reminders.models import ReminderSettings
 from sharing.models import Scope
 
 from .errors import MESSAGES
@@ -51,6 +53,9 @@ def build():
             'employe': Staff.Role.values,
             'administration': User.AdminRole.values,
             'partage': Scope.values,
+            'frequence': ReminderSettings.Frequency.values,
+            'evenement': Event.Kind.values,
+            'source': Event.Source.values,
             'regle': Program.Status.values,
             'compteur': _choices(CounterSerializer().fields['type']),
             'recompense': _choices(RewardSerializer().fields['type']),

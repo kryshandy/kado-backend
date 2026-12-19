@@ -3,12 +3,14 @@ from django.http import JsonResponse
 from django.urls import include, path
 
 from accounts import views as accounts
+from activity import views as activity
 from backoffice import views as backoffice
 from ledger import views as ledger
 from loyalty import views as loyalty
 from merchants import views as merchants
 from offline import views as offline
 from partner import views as partner
+from reminders import views as reminders
 from sharing import views as sharing
 
 
@@ -33,6 +35,9 @@ api = [
     path('me/shops/<uuid:merchant_id>/sharing', sharing.SharingView.as_view()),
     path('me/rewards/<uuid:reward_id>/show', ledger.ShowRewardView.as_view()),
     path('me/rewards/<uuid:reward_id>/confirm', ledger.ConfirmRewardView.as_view()),
+    path('me/reminders', reminders.RemindersView.as_view()),
+    path('me/reminders/browsers', reminders.SubscriptionsView.as_view()),
+    path('me/activity', activity.MyActivityView.as_view()),
     path('me/receipts', partner.MyReceiptsView.as_view()),
     path('scan', ledger.ScanView.as_view()),
     path('shops', merchants.ShopsView.as_view()),
@@ -45,7 +50,9 @@ api = [
     # Commerçant
     path('merchant', merchants.MyMerchantView.as_view()),
     path('merchant/statistics', merchants.StatisticsView.as_view()),
+    path('merchant/activity', activity.MerchantActivityView.as_view()),
     path('merchant/stores', merchants.StoresView.as_view()),
+    path('merchant/stores/<uuid:store_id>', merchants.StoreView.as_view()),
     path('merchant/team', merchants.TeamView.as_view()),
     path('merchant/team/<uuid:staff_id>', merchants.TeamMemberView.as_view()),
     path('merchant/transactions', ledger.ShopTransactionsView.as_view()),
@@ -61,6 +68,7 @@ api = [
     path('merchant/sales/import', partner.MerchantImportView.as_view()),
     # Équipe Kado
     path('admin/overview', backoffice.OverviewView.as_view()),
+    path('admin/activity', activity.TeamActivityView.as_view()),
     path('admin/merchants', backoffice.MerchantsView.as_view()),
     path('admin/merchants/<uuid:merchant_id>/status', backoffice.MerchantStatusView.as_view()),
     path('admin/merchants/<uuid:merchant_id>/plan', backoffice.MerchantPlanView.as_view()),

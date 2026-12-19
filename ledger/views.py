@@ -1,4 +1,3 @@
-from django.utils import timezone
 from rest_framework import serializers
 from rest_framework.pagination import LimitOffsetPagination
 from rest_framework.response import Response
@@ -9,12 +8,14 @@ from common.errors import KadoError
 from common.serializers import ReasonSerializer
 from merchants.access import CASH_DESK, CORRECTION, current_staff
 from merchants.models import Merchant
+from reminders.services import as_rules, settings_of
 from sharing.models import ConsentEvent
 
 from . import rewards
 from .credit import credit_from_token, get_or_create_card
-from .models import Reward, Transaction
+from .models import Transaction
 from .reversal import reverse
+from .services import describe_cards
 from .tickets import create_ticket
 
 
@@ -70,25 +71,7 @@ class ConfirmRewardView(APIView):
 
 class MyCardsView(APIView):
     def get(self, request):
-        cards = request.user.cards.select_related('merchant').prefetch_related('rewards', 'counters__program__versions').order_by('created_at')
-        return Response([self.describe(card) for card in cards])
-
-    def describe(self, card):
-        programs = []
-        for counter in card.counters.all():
-            version = max(counter.program.versions.all(), key=lambda v: v.number)
-            tiers = version.definition['tiers']
-            programs.append({
-                'name': version.definition['name'], 'unit': version.definition['counter']['type'], 'text': version.display_text,
-                'value': counter.value, 'next': next((t['threshold'] for t in tiers if t['threshold'] > counter.value), tiers[-1]['threshold']),
-            })
-        return {
-            'merchant': {'id': card.merchant_id, 'name': card.merchant.name, 'sector': card.merchant.sector, 'color': card.merchant.color},
-            'clientNumber': card.client_number,
-            'programs': programs,
-            'rewards': [{'id': r.id, 'label': r.details['label'], 'expiresAt': r.expires_at, 'status': r.status}
-                        for r in card.rewards.all() if r.status in (Reward.Status.AVAILABLE, Reward.Status.RESERVED) and r.expires_at > timezone.now()],
-        }
+        return Response(describe_cards(request.user))
 
     def post(self, request):
         """Ajouter une carte depuis l'annuaire, avant même le premier achat."""
@@ -130,9 +113,11 @@ class ExportView(APIView):
         user = request.user
         return Response({
             'profil': ProfileSerializer(user).data,
-            'cartes': [MyCardsView().describe(c) for c in user.cards.all()],
+            'cartes': describe_cards(user),
             'achats': [describe_transaction(t) for t in transactions(card__client=user)],
             'partages': list(ConsentEvent.objects.filter(client_id=user.id).order_by('id').values('merchant_id', 'scope', 'granted', 'created_at')),
+            'rappels': as_rules(settings_of(user)),
+            'activite': list(user.events.order_by('occurred_at').values('kind', 'source', 'merchant_id', 'occurred_at')),
             'appareils': list(user.device_set.values('label', 'created_at', 'revoked_at')),
         })
 
