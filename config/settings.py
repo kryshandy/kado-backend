@@ -1,0 +1,102 @@
+from datetime import timedelta
+from pathlib import Path
+
+import environ
+from django.core.exceptions import ImproperlyConfigured
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+env = environ.Env()
+environ.Env.read_env(BASE_DIR / '.env')
+
+DEBUG = env.bool('DEBUG', False)
+
+
+def secret(name, default=environ.Env.NOTSET):
+    value = env(name, default=default)
+    # Mieux vaut refuser de démarrer que tourner avec un secret absent ou faible.
+    if value and len(value) < 32:
+        raise ImproperlyConfigured(f'{name} : au moins 32 caractères aléatoires')
+    return value
+
+
+SECRET_KEY = secret('SECRET_KEY')
+TICKET_SECRET = secret('TICKET_SECRET')
+TICKET_SECRET_PREVIOUS = secret('TICKET_SECRET_PREVIOUS', '')
+if not SECRET_KEY or not TICKET_SECRET or SECRET_KEY == TICKET_SECRET:
+    raise ImproperlyConfigured('SECRET_KEY et TICKET_SECRET sont obligatoires et différents')
+
+ALLOWED_HOSTS = env.list('ALLOWED_HOSTS', default=[])
+PUBLIC_URL = env('PUBLIC_URL', default='http://localhost:5173')
+
+INSTALLED_APPS = [
+    'django.contrib.auth',
+    'django.contrib.contenttypes',
+    'corsheaders',
+    'rest_framework',
+    'rest_framework_simplejwt.token_blacklist',
+    'accounts',
+    'merchants',
+    'loyalty',
+    'ledger',
+    'offline',
+    'sharing',
+    'backoffice',
+    'partner',
+]
+
+MIDDLEWARE = [
+    'django.middleware.security.SecurityMiddleware',
+    'corsheaders.middleware.CorsMiddleware',
+    'django.middleware.common.CommonMiddleware',
+]
+
+ROOT_URLCONF = 'config.urls'
+WSGI_APPLICATION = 'config.wsgi.application'
+AUTH_USER_MODEL = 'accounts.User'
+DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+DATABASES = {'default': env.db('DATABASE_URL')}
+# Compte les appels. Avec plusieurs processus, un cache partagé est nécessaire : rediscache://…
+CACHES = {'default': env.cache('CACHE_URL', default='locmemcache://')}
+
+LANGUAGE_CODE = 'fr'
+USE_TZ = True
+TIME_ZONE = 'Africa/Douala'
+
+CORS_ALLOWED_ORIGINS = env.list('CORS_ORIGINS', default=[])
+CORS_ALLOW_HEADERS = ['authorization', 'content-type', 'x-kado-merchant', 'x-kado-client']
+CORS_ALLOW_CREDENTIALS = True
+
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': ['rest_framework_simplejwt.authentication.JWTAuthentication'],
+    # Fermé par défaut : une route oubliée n'est jamais publique.
+    'DEFAULT_PERMISSION_CLASSES': ['rest_framework.permissions.IsAuthenticated'],
+    'DEFAULT_RENDERER_CLASSES': ['rest_framework.renderers.JSONRenderer'],
+    'DEFAULT_PARSER_CLASSES': ['rest_framework.parsers.JSONParser'],
+    'DEFAULT_THROTTLE_CLASSES': ['rest_framework.throttling.UserRateThrottle', 'rest_framework.throttling.AnonRateThrottle'],
+    'DEFAULT_THROTTLE_RATES': {'user': '100/min', 'anon': '20/min', 'partner': '600/min'},
+    # Nombre de relais devant Django : sans cela, un faux X-Forwarded-For contournerait les limites.
+    'NUM_PROXIES': env.int('NUM_PROXIES', 1),
+    'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.LimitOffsetPagination',
+    'PAGE_SIZE': 50,
+    'EXCEPTION_HANDLER': 'common.errors.exception_handler',
+}
+
+SIMPLE_JWT = {
+    'ACCESS_TOKEN_LIFETIME': timedelta(minutes=15),
+    'REFRESH_TOKEN_LIFETIME': timedelta(days=30),
+    'ISSUER': 'kado',
+}
+
+DATA_UPLOAD_MAX_MEMORY_SIZE = 256 * 1024
+SECURE_CONTENT_TYPE_NOSNIFF = True
+if not DEBUG:
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    SECURE_SSL_REDIRECT = env.bool('SSL_REDIRECT', True)
+    SECURE_HSTS_SECONDS = 31_536_000
+
+# Réglages métier
+SMS_BACKEND = env('SMS_BACKEND', default='accounts.sms.ConsoleSms' if DEBUG else 'accounts.sms.NotConfigured')
+TICKET_LIFETIME = timedelta(minutes=10)
+REWARD_CODE_LIFETIME = timedelta(minutes=10)
+OFFLINE_WINDOW = timedelta(hours=72)  # délai pour envoyer une vente faite sans réseau

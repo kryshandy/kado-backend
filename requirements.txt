@@ -1,0 +1,9 @@
+Django~=5.2
+djangorestframework~=3.18
+djangorestframework-simplejwt~=5.5
+django-cors-headers~=4.9
+django-environ~=0.14
+psycopg[binary]~=3.3
+cryptography~=51.0
+gunicorn~=27.0
+tzdata
