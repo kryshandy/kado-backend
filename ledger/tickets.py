@@ -1,0 +1,41 @@
+from django.conf import settings
+from django.db.models import Sum
+from django.utils import timezone
+
+from common.days import local_day
+from common.errors import KadoError
+from common.tokens import read_server_token, seal_server_token
+from merchants.models import Merchant
+
+from .models import LedgerEntry, Ticket
+
+
+def check_staff_limits(staff, amount, moment):
+    if amount > staff.max_amount:
+        raise KadoError('AMOUNT_TOO_HIGH')
+    start, end = local_day(moment)
+    given = LedgerEntry.objects.filter(
+        transaction__staff=staff, transaction__occurred_at__gte=start, transaction__occurred_at__lt=end,
+        version__definition__counter__type='POINTS',
+    ).aggregate(total=Sum('gained'))['total'] or 0
+    if given >= staff.daily_points_cap:
+        raise KadoError('STAFF_CAP_REACHED')
+
+
+def create_ticket(staff, amount):
+    if staff.merchant.status != Merchant.Status.ACTIVE:
+        raise KadoError('MERCHANT_UNAVAILABLE')
+    now = timezone.now()
+    check_staff_limits(staff, amount, now)
+    ticket = Ticket.objects.create(
+        merchant=staff.merchant, store_id=staff.store_id, staff=staff, amount=amount,
+        occurred_at=now, received_at=now, expires_at=now + settings.TICKET_LIFETIME,
+    )
+    token = seal_server_token('T', {'id': str(ticket.id)})
+    # Après « # », le jeton n'est jamais envoyé au serveur web : il n'apparaît dans aucun journal.
+    return {'ticketId': ticket.id, 'token': token, 'qrUrl': f'{settings.PUBLIC_URL}/q#{token}',
+            'amount': amount, 'expiresAt': ticket.expires_at}
+
+
+def ticket_id_from(token):
+    return read_server_token(token, 'T')['id']

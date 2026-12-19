@@ -1,0 +1,98 @@
+import secrets
+from datetime import timedelta
+
+from django.db import transaction
+from django.utils import timezone
+
+from backoffice.models import Alert, AuditLog
+from common.errors import KadoError
+from common.tokens import token_kind
+from loyalty.engine import apply_programs
+from merchants.models import Merchant, Staff
+
+from .models import Card, Ticket, Transaction
+from .tickets import ticket_id_from
+
+WATCH_WINDOW = timedelta(days=3)
+WATCH_COUNT = 6
+
+
+def get_or_create_card(client, merchant_id):
+    card, _ = Card.objects.get_or_create(
+        client=client, merchant_id=merchant_id,
+        # Aléatoire : le numéro ne dit rien de l'ordre d'arrivée du client.
+        defaults={'client_number': 1000 + secrets.randbelow(999_000)},
+    )
+    return card
+
+
+def _watch_cashier(tx, now):
+    """Ne bloque rien : un bon client revient souvent. Une personne de Kado regarde et tranche."""
+    if tx.staff_id is None:
+        return
+    count = Transaction.objects.filter(card_id=tx.card_id, staff_id=tx.staff_id, kind=Transaction.Kind.GAIN, created_at__gt=now - WATCH_WINDOW).count()
+    if count == WATCH_COUNT:
+        Alert.objects.create(merchant_id=tx.card.merchant_id, kind=Alert.Kind.SAME_CASHIER,
+                             details={'matricule': tx.staff.code, 'clientNumber': tx.card.client_number, 'achats': count, 'jours': WATCH_WINDOW.days})
+
+
+@transaction.atomic
+def credit_ticket(ticket_id, client):
+    """Donne un ticket à un client. Tout passe, ou rien.
+
+    Le verrou sur le ticket fait attendre les scans simultanés : un seul gagne, les autres
+    voient ensuite qu'il est utilisé. Si la suite échoue, le ticket redevient libre.
+    """
+    now = timezone.now()
+    ticket = Ticket.objects.select_for_update().filter(pk=ticket_id).first()
+    if ticket is None:
+        raise KadoError('INVALID_TOKEN')
+    if ticket.used_at:
+        if ticket.used_by_id != client.id:
+            raise KadoError('TICKET_USED')
+        # Réseau coupé puis nouvel envoi : on rend le premier résultat, sans recréditer.
+        return describe(ticket.transaction, replayed=True)
+    if ticket.expires_at <= now:
+        raise KadoError('TICKET_EXPIRED')
+    if not Merchant.objects.filter(pk=ticket.merchant_id, status=Merchant.Status.ACTIVE).exists():
+        raise KadoError('MERCHANT_UNAVAILABLE')
+    if Staff.objects.filter(user=client, merchant_id=ticket.merchant_id, is_active=True).exists():
+        raise KadoError('SELF_CREDIT_BLOCKED')
+
+    ticket.used_at, ticket.used_by = now, client
+    ticket.save(update_fields=['used_at', 'used_by'])
+    card = get_or_create_card(client, ticket.merchant_id)
+    tx = Transaction.objects.create(
+        card=card, ticket=ticket, staff_id=ticket.staff_id, kind=Transaction.Kind.GAIN,
+        amount=ticket.amount, occurred_at=ticket.occurred_at, created_at=now,
+    )
+    apply_programs(tx, ticket.store_id, now)
+    _watch_cashier(tx, now)
+    AuditLog.objects.create(actor_id=client.id, merchant_id=ticket.merchant_id, action='TICKET_CREDITED', object_id=str(tx.id))
+    return describe(tx, replayed=False)
+
+
+def credit_from_token(token, client):
+    """Le client scanne un ticket : affiché par le caissier, ou imprimé par une caisse sans réseau."""
+    from offline.sales import register_sale
+
+    ticket_id = register_sale(token).id if token_kind(token) == 'O' else ticket_id_from(token)
+    return credit_ticket(ticket_id, client)
+
+
+def describe(tx, replayed):
+    programs = []
+    for entry in tx.entries.select_related('version').order_by('id'):
+        rule = entry.version.definition
+        programs.append({
+            'name': rule['name'], 'unit': rule['counter']['type'], 'gained': entry.gained, 'after': entry.counter_after,
+            'text': entry.version.display_text,
+            'next': next((t['threshold'] for t in rule['tiers'] if t['threshold'] > entry.counter_after), None),
+        })
+    merchant = tx.card.merchant
+    return {
+        'transactionId': tx.id, 'replayed': replayed, 'amount': tx.amount, 'occurredAt': tx.occurred_at,
+        'merchant': {'id': merchant.id, 'name': merchant.name, 'color': merchant.color},
+        'programs': programs,
+        'unlocked': [{'id': r.id, 'label': r.details['label'], 'expiresAt': r.expires_at} for r in tx.rewards.all()],
+    }
