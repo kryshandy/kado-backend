@@ -52,6 +52,8 @@ class ShopManagementTest(TestCase):
         call('post', f'/admin/merchants/{shop["id"]}/status', admin, {'status': 'ACTIVE', 'reason': 'Téléphone et position vérifiés'})
         self.assertIn('Chez Ada', [s['name'] for s in call('get', '/shops').data])
         self.assertEqual(call('post', '/me/cards', client, {'merchantId': shop['id']}).status_code, 204)
+        # La règle se voit avant le premier achat.
+        self.assertEqual([(p['value'], p['next']) for p in call('get', '/me/cards', client).data[0]['programs']], [(0, definition['tiers'][0]['threshold'])])
         token = call('post', '/cashier/tickets', owner, {'amount': 1000}).data['token']
         self.assertEqual(call('post', '/scan', client, {'token': token}).status_code, 200)
         changed = call('put', f'/merchant/programs/{program.data["id"]}', owner, {**definition, 'name': 'Version 2'}).data
@@ -105,7 +107,7 @@ class KadoTeamTest(TestCase):
         for path in ('overview', 'merchants', 'transactions', 'alerts', 'devices', 'team', 'audit'):
             self.assertEqual(call('get', f'/admin/{path}', boss).status_code, 200, path)
         role = {'role': 'FINANCE', 'reason': 'Arrivée dans l’équipe'}
-        self.assertEqual(call('post', '/admin/team', boss, {**role, 'phone': other.phone}).status_code, 204)
+        self.assertEqual(call('post', '/admin/team', boss, {**role, 'phone': other.phone, 'email': 'finance@kado.test'}).status_code, 204)
         self.assertEqual(call('post', '/admin/team', boss, {**role, 'phone': boss.phone}).status_code, 403)
 
     def test_client_manages_devices_and_exports_data(self):

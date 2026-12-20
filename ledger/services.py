@@ -10,19 +10,22 @@ from .models import Reward
 
 def describe_cards(user):
     allowed = set(Consent.objects.filter(client=user, scope=Scope.NOTIFICATIONS, granted=True).values_list('merchant_id', flat=True))
-    cards = (user.cards.select_related('merchant').prefetch_related('rewards', 'counters__program__versions', 'merchant__stores')
+    cards = (user.cards.select_related('merchant').prefetch_related('rewards', 'counters', 'merchant__programs__versions', 'merchant__stores')
              .annotate(last_visit=Max('transactions__occurred_at', filter=VISIT)).order_by('created_at'))
     return [{**_describe(card), 'reminders': card.merchant_id in allowed, 'lastVisit': card.last_visit} for card in cards]
 
 
 def _describe(card):
-    programs = []
-    for counter in card.counters.all():
-        version = max(counter.program.versions.all(), key=lambda v: v.number)
+    programs, values = [], {c.program_id: c.value for c in card.counters.all()}
+    for program in sorted(card.merchant.programs.all(), key=lambda p: p.id):
+        # Une règle active se montre dès l'ajout de la carte, avant le premier achat. Une règle arrêtée, seulement à qui l'a commencée.
+        if not program.versions.all() or (program.id not in values and program.status != program.Status.ACTIVE):
+            continue
+        version, value = max(program.versions.all(), key=lambda v: v.number), values.get(program.id, 0)
         tiers = version.definition['tiers']
         programs.append({
             'name': version.definition['name'], 'unit': version.definition['counter']['type'], 'text': version.display_text,
-            'value': counter.value, 'next': next((t['threshold'] for t in tiers if t['threshold'] > counter.value), tiers[-1]['threshold']),
+            'value': value, 'next': next((t['threshold'] for t in tiers if t['threshold'] > value), tiers[-1]['threshold']),
         })
     return {
         'merchant': {'id': card.merchant_id, 'name': card.merchant.name, 'sector': card.merchant.sector, 'color': card.merchant.color, 'status': card.merchant.status},
