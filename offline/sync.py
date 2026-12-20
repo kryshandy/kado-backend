@@ -1,7 +1,10 @@
+from django.db import transaction
 from django.utils import timezone
 
 from common.errors import KadoError
 from ledger.credit import credit_ticket
+from ledger.models import Ticket
+from ledger.tickets import open_ticket
 from sharing.services import client_label
 
 from .models import Device
@@ -25,11 +28,28 @@ def sync_sales(merchant_id, sales):
             if not item.get('client'):
                 results.append({'status': 'CREDITED' if ticket.used_at else 'WAITING_CLIENT'})
                 continue
-            client = read_client_code(item['client'], ticket.occurred_at)
-            credit = credit_ticket(ticket.id, client)
-            results.append({'status': 'CREDITED', 'replayed': credit['replayed'], 'programs': credit['programs'],
-                            'client': client_label(client, merchant_id)})
+            results.append(_credit(ticket, read_client_code(item['client'], ticket.occurred_at)))
         except KadoError as error:
             results.append({'status': 'REJECTED', 'code': error.code, 'message': error.message})
     Device.objects.filter(pk__in=devices).update(last_sync_at=timezone.now())
     return results
+
+
+def _credit(ticket, client):
+    credit = credit_ticket(ticket.id, client)
+    return {'status': 'CREDITED', 'replayed': credit['replayed'], 'programs': credit['programs'], 'client': client_label(client, ticket.merchant_id)}
+
+
+@transaction.atomic
+def credit_client(staff, sale_id, amount, client_code):
+    """La caisse scanne le client avec du réseau : aucun appareil à autoriser, le compte du caissier suffit.
+
+    La caisse choisit l'identifiant de la vente : si la réponse se perd, elle renvoie le même et rien n'est compté deux fois.
+    """
+    client = read_client_code(client_code, timezone.now())
+    ticket = Ticket.objects.filter(pk=sale_id).first()
+    if ticket is None:
+        ticket = open_ticket(staff, amount, id=sale_id)
+    elif (ticket.staff_id, ticket.amount) != (staff.id, amount):
+        raise KadoError('FORBIDDEN')
+    return _credit(ticket, client)

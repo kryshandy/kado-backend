@@ -22,15 +22,19 @@ def check_staff_limits(staff, amount, moment):
         raise KadoError('STAFF_CAP_REACHED')
 
 
-def create_ticket(staff, amount):
+def open_ticket(staff, amount, **chosen):
     if staff.merchant.status != Merchant.Status.ACTIVE:
         raise KadoError('MERCHANT_UNAVAILABLE')
     now = timezone.now()
     check_staff_limits(staff, amount, now)
-    ticket = Ticket.objects.create(
+    return Ticket.objects.create(
         merchant=staff.merchant, store_id=staff.store_id, staff=staff, amount=amount,
-        occurred_at=now, received_at=now, expires_at=now + settings.TICKET_LIFETIME,
+        occurred_at=now, received_at=now, expires_at=now + settings.TICKET_LIFETIME, **chosen,
     )
+
+
+def create_ticket(staff, amount):
+    ticket = open_ticket(staff, amount)
     token = seal_server_token('T', {'id': str(ticket.id)})
     # Après « # », le jeton n'est jamais envoyé au serveur web : il n'apparaît dans aucun journal.
     return {'ticketId': ticket.id, 'token': token, 'qrUrl': f'{settings.PUBLIC_URL}/q#{token}',

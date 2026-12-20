@@ -1,7 +1,9 @@
+from uuid import uuid4
+
 from django.test import TestCase
 
 from backoffice.models import Alert
-from ledger.models import Transaction
+from ledger.models import Ticket, Transaction
 
 from .base import FakeDevice, Shop, ago, call, code, register
 
@@ -61,6 +63,24 @@ class OfflineTest(TestCase):
         self.assertEqual(call('post', path, other.manager, reason).status_code, 404)
         self.assertEqual(call('post', path, mine.manager, reason).status_code, 204)
         self.assertEqual(self.sync(mine, item)[0]['code'], 'DEVICE_REVOKED')
+
+    def test_cashier_scans_client_online_without_till(self):
+        shop, client, other = Shop(per_day=9), Shop.user(), Shop.user()
+        phone, sale = register('/me/devices', client), str(uuid4())
+
+        def credit(who=shop.manager, **changes):
+            return call('post', '/cashier/credits', who, {'id': sale, 'amount': 5000, 'client': phone.sign(typ='C', t=ago()), **changes})
+        first, again = credit(), credit()  # la réponse s'est perdue, la caisse recommence
+        self.assertEqual((first.data['status'], first.data['replayed'], again.data['replayed']), ('CREDITED', False, True))
+        self.assertEqual(Transaction.objects.count(), 1)
+        self.assertEqual(code(credit(amount=9000)), 'FORBIDDEN')
+        self.assertEqual(code(credit(Shop().manager)), 'FORBIDDEN')
+        self.assertEqual(code(credit(client)), 'FORBIDDEN')
+        self.assertEqual(code(credit(client=register('/me/devices', other).sign(typ='C', t=ago()))), 'TICKET_USED')
+        self.assertEqual(code(credit(id=str(uuid4()), client=phone.sign(typ='C', t=ago(1)))), 'CLIENT_CODE_STALE')
+        own = register('/me/devices', shop.manager).sign(typ='C', t=ago())
+        self.assertEqual(code(credit(id=str(uuid4()), client=own)), 'SELF_CREDIT_BLOCKED')
+        self.assertEqual((Transaction.objects.count(), Ticket.objects.count()), (1, 1))  # un refus ne laisse rien
 
     def test_refuses_invalid_key(self):
         for key in ('abc', 'A' * 87, 'é'):

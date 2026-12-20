@@ -9,7 +9,7 @@ from common.tokens import b64encode, device_encryption_key, load_public_key
 from merchants.access import CASH_DESK, MANAGEMENT, current_staff
 
 from .models import Device
-from .sync import sync_sales
+from .sync import credit_client, sync_sales
 
 
 class DeviceSerializer(serializers.Serializer):
@@ -28,6 +28,12 @@ class DeviceSerializer(serializers.Serializer):
 class SaleSerializer(serializers.Serializer):
     sale = serializers.CharField(max_length=1024)
     client = serializers.CharField(max_length=1024, required=False)
+
+
+class CreditClientSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    amount = serializers.IntegerField(min_value=1, max_value=10_000_000)
+    client = serializers.CharField(max_length=1024)
 
 
 class SyncSerializer(serializers.Serializer):
@@ -80,6 +86,15 @@ class RevokeTerminalView(APIView):
         data.is_valid(raise_exception=True)
         revoke_device(request.user, device_id, data.validated_data['reason'], merchant_id=staff.merchant_id)
         return Response(status=204)
+
+
+class CreditClientView(APIView):
+    def post(self, request):
+        staff = current_staff(request, CASH_DESK)
+        data = CreditClientSerializer(data=request.data)
+        data.is_valid(raise_exception=True)
+        sale = data.validated_data
+        return Response(credit_client(staff, sale['id'], sale['amount'], sale['client']))
 
 
 class SyncView(APIView):
