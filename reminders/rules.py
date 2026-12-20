@@ -6,6 +6,7 @@ sans réseau. Les deux sont vérifiées avec les mêmes exemples : contrats/rapp
 Règles : au plus un rappel par jour, seulement pour les boutiques autorisées par le client,
 et rien du tout quand il n'y a rien d'utile à dire.
 """
+import re
 from datetime import datetime, time, timedelta
 
 from django.utils import timezone
@@ -42,6 +43,11 @@ def _capital(text):
     return text[:1].upper() + text[1:]
 
 
+def _at(shop):
+    """« chez Jus Baobab », mais jamais « chez Chez Mama Ngono »."""
+    return 'chez ' + re.sub(r'^chez ', '', shop, flags=re.IGNORECASE)
+
+
 def _message(title, body, path, merchant_id):
     return {'title': title, 'body': body, 'path': path, 'merchantId': merchant_id}
 
@@ -53,9 +59,9 @@ def _expiring(gifts, day):
         return None
     first = due[0]
     if len(due) > 1:
-        return _message(f'{len(due)} cadeaux expirent bientôt', f'Le premier, {first["label"]} chez {first["shop"]}, le {_date(first["expires"])}.', '/app/cadeaux', first['merchantId'])
+        return _message(f'{len(due)} cadeaux expirent bientôt', f'Le premier, {first["label"]} {_at(first["shop"])}, le {_date(first["expires"])}.', '/app/cadeaux', first['merchantId'])
     left = (first['expires'].date() - day).days
-    return _message(f'Votre cadeau expire {"demain" if left == 1 else f"dans {left} jours"}', f'{_capital(first["label"])} chez {first["shop"]}.', '/app/cadeaux', first['merchantId'])
+    return _message(f'Votre cadeau expire {"demain" if left == 1 else f"dans {left} jours"}', f'{_capital(first["label"])} {_at(first["shop"])}.', '/app/cadeaux', first['merchantId'])
 
 
 def _periodic(cards, gifts, at):
@@ -63,13 +69,13 @@ def _periodic(cards, gifts, at):
     if gifts:
         first = gifts[0]
         if len(gifts) > 1:
-            return _message(f'{len(gifts)} cadeaux vous attendent', f'Le premier, {first["label"]} chez {first["shop"]}, expire le {_date(first["expires"])}.', '/app/cadeaux', first['merchantId'])
-        return _message('Un cadeau vous attend', f'{_capital(first["label"])} chez {first["shop"]}, jusqu’au {_date(first["expires"])}.', '/app/cadeaux', first['merchantId'])
+            return _message(f'{len(gifts)} cadeaux vous attendent', f'Le premier, {first["label"]} {_at(first["shop"])}, expire le {_date(first["expires"])}.', '/app/cadeaux', first['merchantId'])
+        return _message('Un cadeau vous attend', f'{_capital(first["label"])} {_at(first["shop"])}, jusqu’au {_date(first["expires"])}.', '/app/cadeaux', first['merchantId'])
 
     started = [(p['value'] / p['next'], c, p) for c in cards for p in c['programs'] if p['next'] / 2 <= p['value'] < p['next']]
     if started:
         _, card, program = max(started, key=lambda s: s[0])
-        return _message('Votre cadeau approche', f'Encore {_amount(program["next"] - program["value"], program["unit"])} chez {card["merchant"]["name"]}.', f'/app/cartes/{card["merchant"]["id"]}', card['merchant']['id'])
+        return _message('Votre cadeau approche', f'Encore {_amount(program["next"] - program["value"], program["unit"])} {_at(card["merchant"]["name"])}.', f'/app/cartes/{card["merchant"]["id"]}', card['merchant']['id'])
 
     absent = [(_moment(c['lastVisit']), c) for c in cards if c['lastVisit'] and c['programs'] and _moment(c['lastVisit']) <= at - ABSENT]
     if absent:

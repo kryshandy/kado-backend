@@ -1,18 +1,18 @@
 {
   "commerce POST /cashier/tickets": {
-    "ticketId": "57309d85-f8a7-4e50-85fa-3c55a38a32ad",
-    "token": "T2.-mOHJSSy_mQDFmNDYfxsdfmq83cBZ9TD2Bce_8Sjexzx1etGQabrM7POpyft3cUHx-xeb43tg36FlPtMX9reBL-ULkpr32JG9WJWmKEYshLf4esVew7EpHInp5Q",
-    "qrUrl": "http://localhost:5173/q#T2.-mOHJSSy_mQDFmNDYfxsdfmq83cBZ9TD2Bce_8Sjexzx1etGQabrM7POpyft3cUHx-xeb43tg36FlPtMX9reBL-ULkpr32JG9WJWmKEYshLf4esVew7EpHInp5Q",
+    "ticketId": "0ab9064e-5ae5-424f-b1ce-3de5639709fc",
+    "token": "T2.1lh6xY9RpIXQaKJ4-dLw_qLe6Vs0yC5Dlomyj2ZYtnAhfA9OIq2sa_wu_ly_TLvUrgQ201yXddOPFcqVnXem1XmPlBBefe_0ov4oL1bSkprVRpH7lRWFZyNDYro",
+    "qrUrl": "http://localhost:5173/q#T2.1lh6xY9RpIXQaKJ4-dLw_qLe6Vs0yC5Dlomyj2ZYtnAhfA9OIq2sa_wu_ly_TLvUrgQ201yXddOPFcqVnXem1XmPlBBefe_0ov4oL1bSkprVRpH7lRWFZyNDYro",
     "amount": 5000,
-    "expiresAt": "2026-12-19T18:48:02.410029Z"
+    "expiresAt": "2026-12-19T23:48:47.927171Z"
   },
   "client POST /scan": {
-    "transactionId": "754d3596-3430-44a6-a277-8757c785fc63",
+    "transactionId": "c6d935dd-b15b-47e6-b40a-09dfb8e2c1c3",
     "replayed": false,
     "amount": 5000,
-    "occurredAt": "2026-12-19T18:38:02.410029Z",
+    "occurredAt": "2026-12-19T23:38:47.927171Z",
     "merchant": {
-      "id": "3b1e758f-743e-454d-a0cb-0f22420d3c5b",
+      "id": "516f4156-257e-4922-b3f9-e34525021c06",
       "name": "Marché Horizon",
       "color": "#016146"
     },
@@ -43,17 +43,17 @@
             "next": 2
           }
         ],
-        "client": "Client n° 344978"
+        "client": "Client n° 434796"
       }
     ]
   },
   "commerce POST /merchant/api-keys": {
-    "id": "0924025e-b718-4e52-b4a1-18d739cb264a",
+    "id": "b85047b8-70a2-432d-8331-bee9c380bb43",
     "label": "Caisse Essos",
-    "prefix": "kado_uxpTx7X",
+    "prefix": "kado_G9YgFwX",
     "merchant": "Marché Horizon",
     "store": "Essos",
-    "createdAt": "2026-12-19T18:38:02.685317Z",
+    "createdAt": "2026-12-19T23:38:48.227565Z",
     "lastUsedAt": null,
     "revokedAt": null,
     "secret": "kado_exemple"
@@ -62,7 +62,7 @@
     "accepted": 1
   },
   "client GET /me": {
-    "id": "7ba2d803-3052-4f90-89fd-a90086dd5a84",
+    "id": "c40dd77e-703f-4242-b03c-95f32571aea6",
     "phone": "+237600000002",
     "firstName": "Awa",
     "lastName": "Ngo",
@@ -74,13 +74,13 @@
   "client GET /me/cards": [
     {
       "merchant": {
-        "id": "3b1e758f-743e-454d-a0cb-0f22420d3c5b",
+        "id": "516f4156-257e-4922-b3f9-e34525021c06",
         "name": "Marché Horizon",
         "sector": "supermarché",
         "color": "#016146",
         "status": "ACTIVE"
       },
-      "clientNumber": 344978,
+      "clientNumber": 434796,
       "programs": [
         {
           "name": "Fidélité",
@@ -92,22 +92,22 @@
       ],
       "rewards": [
         {
-          "id": "3e761330-45cb-4741-8365-f929b40051cf",
+          "id": "c0e8f962-075e-4395-a910-00c5f6ec541c",
           "label": "un cadeau",
-          "expiresAt": "2027-01-18T18:38:02.532469Z",
+          "expiresAt": "2027-01-18T23:38:48.059127Z",
           "status": "AVAILABLE"
         }
       ],
       "stores": [
         {
-          "id": "7b86b20c-7e79-4701-8340-d2012e98ec93",
+          "id": "c49f8da5-391e-4d93-b9df-ee2abf586213",
           "name": "Essos",
           "latitude": 3.871,
           "longitude": 11.541
         }
       ],
       "reminders": true,
-      "lastVisit": "2026-12-19T18:38:02.525454Z"
+      "lastVisit": "2026-12-19T23:38:48.051718Z"
     }
   ],
   "client GET /me/history": {
@@ -116,10 +116,10 @@
     "previous": null,
     "results": [
       {
-        "id": "ee6e568a-cde3-42f7-a5ed-aac75b4849ee",
+        "id": "82c8d7d9-c6a0-4520-b922-8f20018eb4a3",
         "kind": "REVERSAL",
         "amount": 5000,
-        "occurredAt": "2026-12-19T18:38:02.715569Z",
+        "occurredAt": "2026-12-19T23:38:48.261138Z",
         "offline": false,
         "receipt": "",
         "gains": [
@@ -131,15 +131,15 @@
         "reason": "Montant tapé deux fois",
         "reversed": false,
         "merchant": "Marché Horizon",
-        "merchantId": "3b1e758f-743e-454d-a0cb-0f22420d3c5b",
-        "clientNumber": 344978,
+        "merchantId": "516f4156-257e-4922-b3f9-e34525021c06",
+        "clientNumber": 434796,
         "cashier": null
       },
       {
-        "id": "251b118f-89dc-4b4a-86fc-21b3a96eb722",
+        "id": "50f4c325-10aa-4033-9b47-8edb240fdec7",
         "kind": "GAIN",
         "amount": 5000,
-        "occurredAt": "2026-12-19T17:38:02Z",
+        "occurredAt": "2026-12-19T22:38:48Z",
         "offline": true,
         "receipt": "",
         "gains": [
@@ -151,15 +151,15 @@
         "reason": "",
         "reversed": false,
         "merchant": "Marché Horizon",
-        "merchantId": "3b1e758f-743e-454d-a0cb-0f22420d3c5b",
-        "clientNumber": 344978,
+        "merchantId": "516f4156-257e-4922-b3f9-e34525021c06",
+        "clientNumber": 434796,
         "cashier": "1042"
       },
       {
-        "id": "90218bd9-39ba-4317-9659-a5cccfec4d40",
+        "id": "a94250b1-e2b0-4ac6-81d3-611cd315aa4c",
         "kind": "GAIN",
         "amount": 5000,
-        "occurredAt": "2026-12-19T18:38:02.525454Z",
+        "occurredAt": "2026-12-19T23:38:48.051718Z",
         "offline": false,
         "receipt": "",
         "gains": [
@@ -171,15 +171,15 @@
         "reason": "",
         "reversed": false,
         "merchant": "Marché Horizon",
-        "merchantId": "3b1e758f-743e-454d-a0cb-0f22420d3c5b",
-        "clientNumber": 344978,
+        "merchantId": "516f4156-257e-4922-b3f9-e34525021c06",
+        "clientNumber": 434796,
         "cashier": "1042"
       },
       {
-        "id": "754d3596-3430-44a6-a277-8757c785fc63",
+        "id": "c6d935dd-b15b-47e6-b40a-09dfb8e2c1c3",
         "kind": "GAIN",
         "amount": 5000,
-        "occurredAt": "2026-12-19T18:38:02.410029Z",
+        "occurredAt": "2026-12-19T23:38:47.927171Z",
         "offline": false,
         "receipt": "",
         "gains": [
@@ -191,17 +191,17 @@
         "reason": "",
         "reversed": true,
         "merchant": "Marché Horizon",
-        "merchantId": "3b1e758f-743e-454d-a0cb-0f22420d3c5b",
-        "clientNumber": 344978,
+        "merchantId": "516f4156-257e-4922-b3f9-e34525021c06",
+        "clientNumber": 434796,
         "cashier": "1042"
       }
     ]
   },
   "client GET /me/devices": [
     {
-      "id": "H1DTH6YnMBfE",
+      "id": "5RTJ1JchvKUp",
       "label": "Appareil de test",
-      "createdAt": "2026-12-19T18:38:02.585885Z",
+      "createdAt": "2026-12-19T23:38:48.115839Z",
       "revokedAt": null
     }
   ],
@@ -217,14 +217,14 @@
     "next": {
       "at": "2026-12-20T10:00:00+01:00",
       "title": "Un cadeau vous attend",
-      "body": "Un cadeau chez Marché Horizon, jusqu’au 18 janvier.",
+      "body": "Un cadeau chez Marché Horizon, jusqu’au 19 janvier.",
       "path": "/app/cadeaux",
-      "merchantId": "3b1e758f-743e-454d-a0cb-0f22420d3c5b"
+      "merchantId": "516f4156-257e-4922-b3f9-e34525021c06"
     }
   },
   "client GET /shops": [
     {
-      "id": "3b1e758f-743e-454d-a0cb-0f22420d3c5b",
+      "id": "516f4156-257e-4922-b3f9-e34525021c06",
       "name": "Marché Horizon",
       "sector": "supermarché",
       "color": "#016146",
@@ -233,7 +233,7 @@
       ],
       "stores": [
         {
-          "id": "7b86b20c-7e79-4701-8340-d2012e98ec93",
+          "id": "c49f8da5-391e-4d93-b9df-ee2abf586213",
           "name": "Essos",
           "address": "Rond-point Essos",
           "latitude": 3.871,
@@ -261,12 +261,12 @@
     }
   },
   "client POST /me/rewards/{}/show": {
-    "token": "R2.BopHE6La-ETasfcZJKp2KuAxL7wYaUtfuSIPz4AgFJczKiN_YxPGP_otK5zIZsvkM5HjeB1VINTRG1pJUdRMV4qH2fXEJg4v2XUpYF0_UX7WYdVeeHT5MIDsjrE",
+    "token": "R2.42UMcxD79YI63o87RC_Z6-XalO-i9cgnF5pRS5ewxt8XWt6oRj1UVYdd9I5te0Q_D2teY5Uof9J_nv5C9xQxcQ0AzTDISkAAgN9w8WtnPHs3qCA6t8572lK7gYY",
     "label": "un cadeau",
-    "expiresAt": "2026-12-19T18:48:02.960827Z"
+    "expiresAt": "2026-12-19T23:48:48.510666Z"
   },
   "commerce GET /me": {
-    "id": "9aa6eaea-b7cf-4171-b807-13130c1ad930",
+    "id": "c6439c5b-ac30-48ea-b65f-c886957d4558",
     "phone": "+237600000001",
     "firstName": "Serge",
     "lastName": "Tabi",
@@ -275,7 +275,7 @@
     "adminRole": null,
     "jobs": [
       {
-        "merchantId": "3b1e758f-743e-454d-a0cb-0f22420d3c5b",
+        "merchantId": "516f4156-257e-4922-b3f9-e34525021c06",
         "merchant": "Marché Horizon",
         "color": "#016146",
         "status": "ACTIVE",
@@ -287,7 +287,7 @@
     ]
   },
   "commerce GET /merchant": {
-    "id": "3b1e758f-743e-454d-a0cb-0f22420d3c5b",
+    "id": "516f4156-257e-4922-b3f9-e34525021c06",
     "name": "Marché Horizon",
     "sector": "supermarché",
     "color": "#016146",
@@ -304,10 +304,6 @@
     "rewardsUnlocked": 1,
     "rewardsUsed": 0,
     "perDay": [
-      {
-        "day": "2026-11-20",
-        "purchases": 0
-      },
       {
         "day": "2026-11-21",
         "purchases": 0
@@ -422,7 +418,11 @@
       },
       {
         "day": "2026-12-19",
-        "purchases": 2
+        "purchases": 1
+      },
+      {
+        "day": "2026-12-20",
+        "purchases": 1
       }
     ]
   },
@@ -438,7 +438,7 @@
   },
   "commerce GET /merchant/stores": [
     {
-      "id": "7b86b20c-7e79-4701-8340-d2012e98ec93",
+      "id": "c49f8da5-391e-4d93-b9df-ee2abf586213",
       "name": "Essos",
       "address": "Rond-point Essos",
       "latitude": 3.871,
@@ -447,7 +447,7 @@
   ],
   "commerce GET /merchant/team": [
     {
-      "id": "bb829c6a-54ab-44b2-8601-49d4447f5d29",
+      "id": "de200818-377b-4282-87b4-81ac1c7b6908",
       "name": "Serge Tabi",
       "phone": "+237600000001",
       "role": "OWNER",
@@ -464,10 +464,10 @@
     "previous": null,
     "results": [
       {
-        "id": "ee6e568a-cde3-42f7-a5ed-aac75b4849ee",
+        "id": "82c8d7d9-c6a0-4520-b922-8f20018eb4a3",
         "kind": "REVERSAL",
         "amount": 5000,
-        "occurredAt": "2026-12-19T18:38:02.715569Z",
+        "occurredAt": "2026-12-19T23:38:48.261138Z",
         "offline": false,
         "receipt": "",
         "gains": [
@@ -479,15 +479,15 @@
         "reason": "Montant tapé deux fois",
         "reversed": false,
         "merchant": "Marché Horizon",
-        "merchantId": "3b1e758f-743e-454d-a0cb-0f22420d3c5b",
-        "clientNumber": 344978,
+        "merchantId": "516f4156-257e-4922-b3f9-e34525021c06",
+        "clientNumber": 434796,
         "cashier": null
       },
       {
-        "id": "251b118f-89dc-4b4a-86fc-21b3a96eb722",
+        "id": "50f4c325-10aa-4033-9b47-8edb240fdec7",
         "kind": "GAIN",
         "amount": 5000,
-        "occurredAt": "2026-12-19T17:38:02Z",
+        "occurredAt": "2026-12-19T22:38:48Z",
         "offline": true,
         "receipt": "",
         "gains": [
@@ -499,15 +499,15 @@
         "reason": "",
         "reversed": false,
         "merchant": "Marché Horizon",
-        "merchantId": "3b1e758f-743e-454d-a0cb-0f22420d3c5b",
-        "clientNumber": 344978,
+        "merchantId": "516f4156-257e-4922-b3f9-e34525021c06",
+        "clientNumber": 434796,
         "cashier": "1042"
       },
       {
-        "id": "90218bd9-39ba-4317-9659-a5cccfec4d40",
+        "id": "a94250b1-e2b0-4ac6-81d3-611cd315aa4c",
         "kind": "GAIN",
         "amount": 5000,
-        "occurredAt": "2026-12-19T18:38:02.525454Z",
+        "occurredAt": "2026-12-19T23:38:48.051718Z",
         "offline": false,
         "receipt": "",
         "gains": [
@@ -519,15 +519,15 @@
         "reason": "",
         "reversed": false,
         "merchant": "Marché Horizon",
-        "merchantId": "3b1e758f-743e-454d-a0cb-0f22420d3c5b",
-        "clientNumber": 344978,
+        "merchantId": "516f4156-257e-4922-b3f9-e34525021c06",
+        "clientNumber": 434796,
         "cashier": "1042"
       },
       {
-        "id": "754d3596-3430-44a6-a277-8757c785fc63",
+        "id": "c6d935dd-b15b-47e6-b40a-09dfb8e2c1c3",
         "kind": "GAIN",
         "amount": 5000,
-        "occurredAt": "2026-12-19T18:38:02.410029Z",
+        "occurredAt": "2026-12-19T23:38:47.927171Z",
         "offline": false,
         "receipt": "",
         "gains": [
@@ -539,8 +539,8 @@
         "reason": "",
         "reversed": true,
         "merchant": "Marché Horizon",
-        "merchantId": "3b1e758f-743e-454d-a0cb-0f22420d3c5b",
-        "clientNumber": 344978,
+        "merchantId": "516f4156-257e-4922-b3f9-e34525021c06",
+        "clientNumber": 434796,
         "cashier": "1042"
       }
     ]
@@ -551,23 +551,23 @@
     "previous": null,
     "results": [
       {
-        "clientNumber": 344978,
+        "clientNumber": 434796,
         "label": "Awa",
         "phone": "+237600000002",
         "birthday": "14/03",
         "sex": "F",
         "visits": 2,
-        "lastVisit": "2026-12-19T18:38:02.525454Z"
+        "lastVisit": "2026-12-19T23:38:48.051718Z"
       }
     ]
   },
   "commerce GET /merchant/programs": [
     {
-      "id": "61f54971-fc49-43a2-bc19-22a93bcb1f05",
+      "id": "1c5199a1-c40d-4ba0-9878-ce86f2dbe989",
       "status": "ACTIVE",
       "version": 1,
       "text": "Après 2 achats : un cadeau.",
-      "publishedAt": "2026-12-14T18:38:02.382275Z",
+      "publishedAt": "2026-12-14T23:38:47.897673Z",
       "definition": {
         "name": "Fidélité",
         "cycle": "RESET",
@@ -610,27 +610,27 @@
   ],
   "commerce GET /merchant/terminals": [
     {
-      "id": "FLN8BpBhljft",
+      "id": "QXNOhy5dyUhP",
       "label": "Appareil de test",
       "store": null,
-      "lastSyncAt": "2026-12-19T18:38:02.675734Z",
+      "lastSyncAt": "2026-12-19T23:38:48.216712Z",
       "revokedAt": null
     }
   ],
   "commerce GET /merchant/api-keys": [
     {
-      "id": "0924025e-b718-4e52-b4a1-18d739cb264a",
+      "id": "b85047b8-70a2-432d-8331-bee9c380bb43",
       "label": "Caisse Essos",
-      "prefix": "kado_uxpTx7X",
+      "prefix": "kado_G9YgFwX",
       "merchant": "Marché Horizon",
       "store": "Essos",
-      "createdAt": "2026-12-19T18:38:02.685317Z",
+      "createdAt": "2026-12-19T23:38:48.227565Z",
       "lastUsedAt": null,
       "revokedAt": null
     }
   ],
   "admin GET /me": {
-    "id": "0d440ba5-3534-4413-98e9-2aa1d60689ec",
+    "id": "3ec8229d-c65e-474f-97a8-d7400523f174",
     "phone": "+237600000003",
     "firstName": "Équipe",
     "lastName": "Kado",
@@ -657,12 +657,6 @@
       "NEARBY_OPENED": 0
     },
     "perDay": [
-      {
-        "day": "2026-11-20",
-        "people": 0,
-        "reminders": 0,
-        "nearby": 0
-      },
       {
         "day": "2026-11-21",
         "people": 0,
@@ -833,6 +827,12 @@
       },
       {
         "day": "2026-12-19",
+        "people": 0,
+        "reminders": 0,
+        "nearby": 0
+      },
+      {
+        "day": "2026-12-20",
         "people": 6,
         "reminders": 6,
         "nearby": 0
@@ -855,16 +855,16 @@
     "previous": null,
     "results": [
       {
-        "id": "3b1e758f-743e-454d-a0cb-0f22420d3c5b",
+        "id": "516f4156-257e-4922-b3f9-e34525021c06",
         "name": "Marché Horizon",
         "sector": "supermarché",
         "color": "#016146",
         "status": "ACTIVE",
         "plan": "BUSINESS",
-        "createdAt": "2026-12-19T18:38:02.370509Z",
+        "createdAt": "2026-12-19T23:38:47.883418Z",
         "stores": [
           {
-            "id": "7b86b20c-7e79-4701-8340-d2012e98ec93",
+            "id": "c49f8da5-391e-4d93-b9df-ee2abf586213",
             "name": "Essos"
           }
         ],
@@ -880,10 +880,10 @@
     "previous": null,
     "results": [
       {
-        "id": "ee6e568a-cde3-42f7-a5ed-aac75b4849ee",
+        "id": "82c8d7d9-c6a0-4520-b922-8f20018eb4a3",
         "kind": "REVERSAL",
         "amount": 5000,
-        "occurredAt": "2026-12-19T18:38:02.715569Z",
+        "occurredAt": "2026-12-19T23:38:48.261138Z",
         "offline": false,
         "receipt": "",
         "gains": [
@@ -895,15 +895,15 @@
         "reason": "Montant tapé deux fois",
         "reversed": false,
         "merchant": "Marché Horizon",
-        "merchantId": "3b1e758f-743e-454d-a0cb-0f22420d3c5b",
-        "clientNumber": 344978,
+        "merchantId": "516f4156-257e-4922-b3f9-e34525021c06",
+        "clientNumber": 434796,
         "cashier": null
       },
       {
-        "id": "251b118f-89dc-4b4a-86fc-21b3a96eb722",
+        "id": "50f4c325-10aa-4033-9b47-8edb240fdec7",
         "kind": "GAIN",
         "amount": 5000,
-        "occurredAt": "2026-12-19T17:38:02Z",
+        "occurredAt": "2026-12-19T22:38:48Z",
         "offline": true,
         "receipt": "",
         "gains": [
@@ -915,15 +915,15 @@
         "reason": "",
         "reversed": false,
         "merchant": "Marché Horizon",
-        "merchantId": "3b1e758f-743e-454d-a0cb-0f22420d3c5b",
-        "clientNumber": 344978,
+        "merchantId": "516f4156-257e-4922-b3f9-e34525021c06",
+        "clientNumber": 434796,
         "cashier": "1042"
       },
       {
-        "id": "90218bd9-39ba-4317-9659-a5cccfec4d40",
+        "id": "a94250b1-e2b0-4ac6-81d3-611cd315aa4c",
         "kind": "GAIN",
         "amount": 5000,
-        "occurredAt": "2026-12-19T18:38:02.525454Z",
+        "occurredAt": "2026-12-19T23:38:48.051718Z",
         "offline": false,
         "receipt": "",
         "gains": [
@@ -935,15 +935,15 @@
         "reason": "",
         "reversed": false,
         "merchant": "Marché Horizon",
-        "merchantId": "3b1e758f-743e-454d-a0cb-0f22420d3c5b",
-        "clientNumber": 344978,
+        "merchantId": "516f4156-257e-4922-b3f9-e34525021c06",
+        "clientNumber": 434796,
         "cashier": "1042"
       },
       {
-        "id": "754d3596-3430-44a6-a277-8757c785fc63",
+        "id": "c6d935dd-b15b-47e6-b40a-09dfb8e2c1c3",
         "kind": "GAIN",
         "amount": 5000,
-        "occurredAt": "2026-12-19T18:38:02.410029Z",
+        "occurredAt": "2026-12-19T23:38:47.927171Z",
         "offline": false,
         "receipt": "",
         "gains": [
@@ -955,8 +955,8 @@
         "reason": "",
         "reversed": true,
         "merchant": "Marché Horizon",
-        "merchantId": "3b1e758f-743e-454d-a0cb-0f22420d3c5b",
-        "clientNumber": 344978,
+        "merchantId": "516f4156-257e-4922-b3f9-e34525021c06",
+        "clientNumber": 434796,
         "cashier": "1042"
       }
     ]
@@ -967,7 +967,7 @@
     "previous": null,
     "results": [
       {
-        "id": "06492994-ecc2-4fd5-bc05-63ed18083d3a",
+        "id": "e4ee9d82-68a6-438c-bc86-8cfe0130bd72",
         "kind": "SAME_CASHIER",
         "merchant": "Marché Horizon",
         "details": {
@@ -976,7 +976,7 @@
           "matricule": "1042",
           "clientNumber": 12
         },
-        "createdAt": "2026-12-19T18:38:02.723026Z",
+        "createdAt": "2026-12-19T23:38:48.268258Z",
         "resolvedAt": null
       }
     ]
@@ -987,11 +987,11 @@
     "previous": null,
     "results": [
       {
-        "id": "FLN8BpBhljft",
+        "id": "QXNOhy5dyUhP",
         "label": "Appareil de test",
         "merchant": "Marché Horizon",
         "store": null,
-        "lastSyncAt": "2026-12-19T18:38:02.675734Z",
+        "lastSyncAt": "2026-12-19T23:38:48.216712Z",
         "revokedAt": null
       }
     ]
@@ -1030,21 +1030,22 @@
     },
     "members": [
       {
-        "id": "0d440ba5-3534-4413-98e9-2aa1d60689ec",
+        "id": "3ec8229d-c65e-474f-97a8-d7400523f174",
         "name": "Équipe Kado",
         "phone": "+237600000003",
+        "email": "equipe@kado.test",
         "role": "SUPER_ADMIN"
       }
     ]
   },
   "admin GET /admin/api-keys": [
     {
-      "id": "0924025e-b718-4e52-b4a1-18d739cb264a",
+      "id": "b85047b8-70a2-432d-8331-bee9c380bb43",
       "label": "Caisse Essos",
-      "prefix": "kado_uxpTx7X",
+      "prefix": "kado_G9YgFwX",
       "merchant": "Marché Horizon",
       "store": "Essos",
-      "createdAt": "2026-12-19T18:38:02.685317Z",
+      "createdAt": "2026-12-19T23:38:48.227565Z",
       "lastUsedAt": null,
       "revokedAt": null
     }
@@ -1059,66 +1060,81 @@
         "action": "PURCHASE_REVERSED",
         "by": "Client ou commerçant",
         "merchant": "Marché Horizon",
-        "objectId": "754d3596-3430-44a6-a277-8757c785fc63",
+        "objectId": "c6d935dd-b15b-47e6-b40a-09dfb8e2c1c3",
         "details": {
           "reason": "Montant tapé deux fois"
         },
-        "createdAt": "2026-12-19T18:38:02.720854Z"
+        "createdAt": "2026-12-19T23:38:48.266181Z"
       },
       {
         "id": 4,
         "action": "API_KEY_CREATED",
         "by": "Client ou commerçant",
         "merchant": "Marché Horizon",
-        "objectId": "0924025e-b718-4e52-b4a1-18d739cb264a",
+        "objectId": "b85047b8-70a2-432d-8331-bee9c380bb43",
         "details": {
           "label": "Caisse Essos"
         },
-        "createdAt": "2026-12-19T18:38:02.696126Z"
+        "createdAt": "2026-12-19T23:38:48.242508Z"
       },
       {
         "id": 3,
         "action": "TICKET_CREDITED",
         "by": "Client ou commerçant",
         "merchant": "Marché Horizon",
-        "objectId": "251b118f-89dc-4b4a-86fc-21b3a96eb722",
+        "objectId": "50f4c325-10aa-4033-9b47-8edb240fdec7",
         "details": {},
-        "createdAt": "2026-12-19T18:38:02.658095Z"
+        "createdAt": "2026-12-19T23:38:48.199151Z"
       },
       {
         "id": 2,
         "action": "TICKET_CREDITED",
         "by": "Client ou commerçant",
         "merchant": "Marché Horizon",
-        "objectId": "90218bd9-39ba-4317-9659-a5cccfec4d40",
+        "objectId": "a94250b1-e2b0-4ac6-81d3-611cd315aa4c",
         "details": {},
-        "createdAt": "2026-12-19T18:38:02.563592Z"
+        "createdAt": "2026-12-19T23:38:48.090491Z"
       },
       {
         "id": 1,
         "action": "TICKET_CREDITED",
         "by": "Client ou commerçant",
         "merchant": "Marché Horizon",
-        "objectId": "754d3596-3430-44a6-a277-8757c785fc63",
+        "objectId": "c6d935dd-b15b-47e6-b40a-09dfb8e2c1c3",
         "details": {},
-        "createdAt": "2026-12-19T18:38:02.499621Z"
+        "createdAt": "2026-12-19T23:38:48.024804Z"
       }
     ]
   },
   "admin POST /admin/clients/search": {
-    "id": "7ba2d803-3052-4f90-89fd-a90086dd5a84",
+    "id": "c40dd77e-703f-4242-b03c-95f32571aea6",
     "name": "A•••• N••••",
     "isActive": true,
-    "createdAt": "2026-12-19T18:38:02.395197Z",
+    "createdAt": "2026-12-19T23:38:47.911256Z",
     "cards": 1,
     "rewards": 1,
     "devices": [
       {
-        "id": "H1DTH6YnMBfE",
+        "id": "5RTJ1JchvKUp",
         "label": "Appareil de test",
-        "createdAt": "2026-12-19T18:38:02.585885Z",
+        "createdAt": "2026-12-19T23:38:48.115839Z",
         "revokedAt": null
       }
     ]
+  },
+  "commerce POST /cashier/credits": {
+    "status": "CREDITED",
+    "replayed": false,
+    "programs": [
+      {
+        "name": "Fidélité",
+        "unit": "STAMPS",
+        "gained": 1,
+        "after": 1,
+        "text": "Après 2 achats : un cadeau.",
+        "next": 2
+      }
+    ],
+    "client": "Awa"
   }
 }

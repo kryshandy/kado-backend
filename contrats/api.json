@@ -7,6 +7,12 @@
     "/auth/login": [
       "POST"
     ],
+    "/auth/team/code": [
+      "POST"
+    ],
+    "/auth/team/login": [
+      "POST"
+    ],
     "/auth/refresh": [
       "POST"
     ],
@@ -75,6 +81,9 @@
       "POST"
     ],
     "/cashier/rewards/{}/deliver": [
+      "POST"
+    ],
+    "/cashier/credits": [
       "POST"
     ],
     "/cashier/sync": [

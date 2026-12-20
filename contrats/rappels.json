@@ -789,5 +789,72 @@
         "merchantId": "a1"
       }
     ]
+  },
+  {
+    "nom": "nom de boutique qui commence par « Chez »",
+    "cartes": [
+      {
+        "merchant": {
+          "id": "a1",
+          "name": "Chez Jus Fraîcheur",
+          "status": "ACTIVE"
+        },
+        "programs": [
+          {
+            "value": 4,
+            "next": 10,
+            "unit": "STAMPS",
+            "text": "Après 10 achats : un jus offert."
+          }
+        ],
+        "rewards": [],
+        "reminders": true,
+        "lastVisit": "2027-01-02T12:00:00Z"
+      },
+      {
+        "merchant": {
+          "id": "b2",
+          "name": "Chez Salon Élégance",
+          "status": "ACTIVE"
+        },
+        "programs": [
+          {
+            "value": 8,
+            "next": 10,
+            "unit": "STAMPS",
+            "text": "Après 10 achats : un jus offert."
+          }
+        ],
+        "rewards": [],
+        "reminders": true,
+        "lastVisit": "2027-01-02T12:00:00Z"
+      }
+    ],
+    "reglages": {
+      "enabled": true,
+      "frequency": "WEEKLY",
+      "weekday": 6,
+      "time": "10:00",
+      "gifts": true,
+      "nearby": false
+    },
+    "debut": "2027-01-04T06:00:00Z",
+    "fin": "2027-01-18T06:00:00Z",
+    "attendu": [
+      {
+        "at": "2027-01-09T10:00:00+01:00",
+        "title": "Votre cadeau approche",
+        "body": "Encore 2 tampons chez Salon Élégance.",
+        "path": "/app/cartes/b2",
+        "merchantId": "b2"
+      },
+      {
+        "at": "2027-01-16T10:00:00+01:00",
+        "title": "Votre cadeau approche",
+        "body": "Encore 2 tampons chez Salon Élégance.",
+        "path": "/app/cartes/b2",
+        "merchantId": "b2"
+      }
+    ]
   }
 ]

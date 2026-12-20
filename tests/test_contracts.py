@@ -50,7 +50,7 @@ class ResponsesTest(TestCase):
         ProgramVersion.objects.update(display_text='Après 2 achats : un cadeau.')
         User.objects.filter(pk=owner.pk).update(first_name='Serge', last_name='Tabi')
         client = Shop.user(first_name='Awa', last_name='Ngo', birth_date='1995-03-14', sex='F')
-        admin = Shop.user(first_name='Équipe', last_name='Kado', admin_role='SUPER_ADMIN')
+        admin = Shop.user(first_name='Équipe', last_name='Kado', admin_role='SUPER_ADMIN', email='equipe@kado.test')
         for user in (owner, client, admin):
             user.refresh_from_db()
         answers = {}
@@ -95,5 +95,6 @@ class ResponsesTest(TestCase):
                      '/admin/team', '/admin/api-keys', '/admin/audit'):
             keep(admin, 'admin', 'get', path)
         keep(admin, 'admin', 'post', '/admin/clients/search', {'phone': client.phone, 'reason': 'A perdu son téléphone'})
+        keep(owner, 'commerce', 'post', '/cashier/credits', {'id': str(uuid4()), 'amount': 2000, 'client': phone.sign('C', t=ago())})
         answers['commerce POST /merchant/api-keys']['secret'] = 'kado_exemple'  # aucune vraie clé dans un fichier publié
         return answers
