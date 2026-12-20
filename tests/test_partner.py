@@ -35,6 +35,8 @@ class PartnerTest(TestCase):
     def test_key_is_stored_as_digest_and_can_be_revoked(self):
         self.assertFalse(ApiKey.objects.filter(digest=self.key['secret']).exists())
         self.assertNotIn('secret', call('get', '/admin/api-keys', self.admin).data[0])
+        call('post', '/admin/api-keys', self.admin, {'storeId': str(self.store.id), 'label': 'Deuxième caisse'})
+        self.assertEqual([k['label'] for k in call('get', '/admin/api-keys', self.admin).data], ['Deuxième caisse', 'Caisse ERP'])  # la liste suit la base
         self.assertEqual(self.api('get', '/status').data['store'], 'Essos')
         self.assertEqual(self.api('get', '/status', secret='kado_faux').status_code, 401)
         # Une clé de caisse n'ouvre rien d'autre que l'API partenaire.

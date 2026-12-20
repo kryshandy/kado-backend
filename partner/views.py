@@ -1,6 +1,6 @@
 import re
 
-from django.db.models import Sum
+from django.db.models import F, Sum
 from django.utils import timezone
 from rest_framework import serializers
 from rest_framework.pagination import LimitOffsetPagination
@@ -177,12 +177,13 @@ def _create_key(request, stores):
     return Response({**describe_key(key), 'secret': secret}, status=201)
 
 
-KEYS = ApiKey.objects.select_related('merchant', 'store').order_by('revoked_at', '-created_at')
+def _keys(**filters):
+    return ApiKey.objects.filter(**filters).select_related('merchant', 'store').order_by(F('revoked_at').desc(nulls_first=True), '-created_at')
 
 
 class MerchantKeysView(APIView):
     def get(self, request):
-        return Response([describe_key(k) for k in KEYS.filter(merchant=current_staff(request, MANAGEMENT).merchant)])
+        return Response([describe_key(k) for k in _keys(merchant=current_staff(request, MANAGEMENT).merchant)])
 
     def post(self, request):
         merchant = current_staff(request, [Staff.Role.OWNER]).merchant
@@ -217,7 +218,7 @@ class MerchantImportView(APIView):
 class AdminKeysView(APIView):
     def get(self, request):
         require(request.user, 'api.manage')
-        return Response([describe_key(k) for k in KEYS])
+        return Response([describe_key(k) for k in _keys()])
 
     def post(self, request):
         require(request.user, 'api.manage')
