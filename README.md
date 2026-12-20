@@ -38,7 +38,7 @@ Copiez `.env.example` en `.env`, puis remplissez-le (voir « Réglages »).
 
 `http://localhost:8000/health` doit répondre `{"status": "up"}`.
 
-`seed_demo` crée des données inventées : commerçant `6 90 00 00 01`, client `6 90 00 00 02`, équipe Kado `6 90 00 00 09`. Le code de connexion s'affiche dans la fenêtre du serveur.
+`seed_demo` crée des données inventées : commerçant `6 90 00 00 01`, client `6 90 00 00 02`, équipe Kado `equipe@kado.test` sur `/equipe`. Le code de connexion s'affiche dans la fenêtre du serveur.
 
 ## Réglages
 
@@ -55,6 +55,7 @@ Copiez `.env.example` en `.env`, puis remplissez-le (voir « Réglages »).
 | `NUM_PROXIES` | Nombre de relais devant Django. Un mauvais chiffre fausse les limites d'appels |
 | `CACHE_URL` | Redis, obligatoire dès qu'il y a plusieurs processus |
 | `SMS_BACKEND` | Classe d'envoi des SMS. En ligne, rien ne part tant qu'elle n'est pas écrite |
+| `EMAIL_URL`, `EMAIL_FROM` | Serveur et adresse d'envoi des codes de l'équipe Kado. En ligne et vide : personne n'entre dans l'administration |
 | `PUSH_PRIVATE_KEY` | Signe les rappels du site. Se crée avec `manage.py rappels --creer-cle`. Vide : pas de rappel sur le site |
 | `PUSH_CONTACT` | Adresse de contact donnée aux services de notification |
 
@@ -115,12 +116,13 @@ Ce projet possède les contrats. Après tout changement de route, de code d'erre
 ## Mettre en ligne
 
 1. Serveur Linux avec PostgreSQL, Redis et nginx. Le modèle nginx est dans `kado-web`, fichier `nginx.conf.exemple`.
-2. Dans `.env` : `DEBUG=false`, des secrets neufs, `ALLOWED_HOSTS`, `PUBLIC_URL` en https, `CACHE_URL`.
+2. Dans `.env` : `DEBUG=false`, des secrets neufs, `ALLOWED_HOSTS`, `PUBLIC_URL` en https, `CACHE_URL`, `EMAIL_URL`, `EMAIL_FROM`.
 3. Écrire la classe du fournisseur de SMS dans `accounts/sms.py`, puis la déclarer dans `SMS_BACKEND`.
 4. `python manage.py migrate`, puis `gunicorn config.wsgi`.
-5. Programmer `manage.py rappels` chaque minute et `manage.py activite` chaque nuit.
-6. Ne jamais lancer `seed_demo` : la commande refuse de toute façon hors développement.
-7. Programmer une sauvegarde chiffrée chaque jour, et essayer de la restaurer.
+5. Créer le premier administrateur : `python manage.py premier_admin --numero 6XXXXXXXX --email prenom@votre-domaine`.
+6. Programmer `manage.py rappels` chaque minute et `manage.py activite` chaque nuit.
+7. Ne jamais lancer `seed_demo` : la commande refuse de toute façon hors développement.
+8. Programmer une sauvegarde chiffrée chaque jour, et essayer de la restaurer.
 
 Le serveur se met en ligne **avant** le web et le mobile.
 
