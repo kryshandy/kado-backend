@@ -30,10 +30,15 @@ def _watch_cashier(tx, now):
     """Ne bloque rien : un bon client revient souvent. Une personne de Kado regarde et tranche."""
     if tx.staff_id is None:
         return
-    count = Transaction.objects.filter(card_id=tx.card_id, staff_id=tx.staff_id, kind=Transaction.Kind.GAIN, created_at__gt=now - WATCH_WINDOW).count()
-    if count == WATCH_COUNT:
-        Alert.objects.create(merchant_id=tx.card.merchant_id, kind=Alert.Kind.SAME_CASHIER,
-                             details={'matricule': tx.staff.code, 'clientNumber': tx.card.client_number, 'achats': count, 'jours': WATCH_WINDOW.days})
+    # Date de l'achat, pas de l'envoi : une caisse hors ligne envoie plusieurs jours d'un coup.
+    count = Transaction.objects.filter(card_id=tx.card_id, staff_id=tx.staff_id, kind=Transaction.Kind.GAIN,
+                                       occurred_at__gt=tx.occurred_at - WATCH_WINDOW, occurred_at__lte=tx.occurred_at).count()
+    if count < WATCH_COUNT:
+        return
+    who = {'matricule': tx.staff.code, 'clientNumber': tx.card.client_number}
+    known = Alert.objects.filter(merchant_id=tx.card.merchant_id, kind=Alert.Kind.SAME_CASHIER, details__contains=who, created_at__gt=now - WATCH_WINDOW)
+    if not known.exists():
+        Alert.objects.create(merchant_id=tx.card.merchant_id, kind=Alert.Kind.SAME_CASHIER, details={**who, 'achats': count, 'jours': WATCH_WINDOW.days})
 
 
 @transaction.atomic

@@ -6,6 +6,7 @@ from django.test import TestCase, TransactionTestCase
 from django.utils import timezone
 
 from backoffice.models import Alert
+from ledger.credit import credit_ticket
 from ledger.models import Reward, Ticket, Transaction
 from merchants.models import Staff
 
@@ -24,6 +25,14 @@ def together(tasks):
 
 
 class CashierWatchTest(TestCase):
+    def test_old_purchases_sent_together_are_not_suspicious(self):
+        shop, client = Shop(per_day=10, threshold=50), Shop.user()
+        for day in range(8):
+            ticket = Ticket.objects.create(merchant=shop.merchant, staff=shop.staff, amount=5000, occurred_at=timezone.now() - timedelta(days=2 * day),
+                                           received_at=timezone.now(), expires_at=timezone.now() + timedelta(hours=1))
+            credit_ticket(ticket.id, client)
+        self.assertEqual(Alert.objects.count(), 0)
+
     def test_same_cashier_same_client_raises_one_alert(self):
         shop, client, other = Shop(per_day=10, threshold=50), Shop.user(), Shop.user()
         for _ in range(8):
