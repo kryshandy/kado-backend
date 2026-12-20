@@ -29,6 +29,7 @@ class User(AbstractBaseUser):
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     phone = models.CharField(max_length=16, unique=True)
+    email = models.EmailField(unique=True, null=True)  # équipe Kado seulement, toujours en minuscules
     first_name = models.CharField(max_length=60, blank=True)
     last_name = models.CharField(max_length=60, blank=True)
     birth_date = models.DateField(null=True, blank=True)
@@ -37,12 +38,14 @@ class User(AbstractBaseUser):
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
+    in_team_session = False  # décidé à chaque demande par KadoAuthentication
+
     objects = UserManager()
     USERNAME_FIELD = 'phone'
 
 
 class LoginCode(models.Model):
-    phone = models.CharField(max_length=16, db_index=True)
+    target = models.CharField(max_length=254, db_index=True)  # numéro d'un client ou adresse d'un membre de l'équipe
     code_hash = models.CharField(max_length=64)
     attempts = models.PositiveSmallIntegerField(default=0)
     used = models.BooleanField(default=False)

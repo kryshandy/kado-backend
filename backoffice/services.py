@@ -1,5 +1,6 @@
 from django.db import transaction
 from django.utils import timezone
+from rest_framework.exceptions import ValidationError
 
 from rest_framework_simplejwt.token_blacklist.models import BlacklistedToken, OutstandingToken
 
@@ -104,12 +105,17 @@ def resolve_alert(actor, alert_id, reason):
 
 
 @transaction.atomic
-def set_admin_role(actor, phone, role, reason):
+def set_admin_role(actor, phone, role, reason, email=None):
     user = User.objects.select_for_update().filter(phone=phone, is_active=True).first()
     if user is None:
         raise KadoError('NOT_FOUND')
     if user.pk == actor.pk:
         raise KadoError('FORBIDDEN')  # il reste ainsi toujours au moins un super administrateur
+    email = (email or user.email) if role else None
+    if role and not email:
+        raise ValidationError({'email': ['Indiquez l’adresse e-mail : sans elle, cette personne ne pourrait pas entrer.']})
+    if email and User.objects.filter(email=email).exclude(pk=user.pk).exists():
+        raise KadoError('ALREADY_EXISTS')
     AuditLog.objects.create(actor_id=actor.id, action='ADMIN_ROLE', object_id=str(user.id), details={'from': user.admin_role, 'to': role, 'reason': reason})
-    user.admin_role = role
-    user.save(update_fields=['admin_role'])
+    user.admin_role, user.email = role, email
+    user.save(update_fields=['admin_role', 'email'])

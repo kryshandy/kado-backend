@@ -23,6 +23,8 @@ api = [
     # Connexion
     path('auth/code', accounts.SendCodeView.as_view()),
     path('auth/login', accounts.LoginView.as_view()),
+    path('auth/team/code', accounts.SendTeamCodeView.as_view()),
+    path('auth/team/login', accounts.TeamLoginView.as_view()),
     path('auth/refresh', accounts.RefreshView.as_view()),
     path('auth/logout', accounts.LogoutView.as_view()),
     # Client

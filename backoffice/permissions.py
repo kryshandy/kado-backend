@@ -15,5 +15,6 @@ ROLES = {
 
 
 def require(user, permission):
-    if not ROLES.get(user.admin_role, set()) & {'*', permission}:
+    # Le rôle ne suffit pas : il faut être entré par la connexion de l'équipe, par e-mail.
+    if not user.in_team_session or not ROLES.get(user.admin_role, set()) & {'*', permission}:
         raise KadoError('FORBIDDEN')

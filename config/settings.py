@@ -70,13 +70,13 @@ CORS_ALLOW_HEADERS = ['authorization', 'content-type', 'x-kado-merchant', 'x-kad
 CORS_ALLOW_CREDENTIALS = True
 
 REST_FRAMEWORK = {
-    'DEFAULT_AUTHENTICATION_CLASSES': ['rest_framework_simplejwt.authentication.JWTAuthentication'],
+    'DEFAULT_AUTHENTICATION_CLASSES': ['accounts.authentication.KadoAuthentication'],
     # Fermé par défaut : une route oubliée n'est jamais publique.
     'DEFAULT_PERMISSION_CLASSES': ['rest_framework.permissions.IsAuthenticated'],
     'DEFAULT_RENDERER_CLASSES': ['rest_framework.renderers.JSONRenderer'],
     'DEFAULT_PARSER_CLASSES': ['rest_framework.parsers.JSONParser'],
     'DEFAULT_THROTTLE_CLASSES': ['rest_framework.throttling.UserRateThrottle', 'rest_framework.throttling.AnonRateThrottle'],
-    'DEFAULT_THROTTLE_RATES': {'user': '100/min', 'anon': '20/min', 'partner': '600/min'},
+    'DEFAULT_THROTTLE_RATES': {'user': '100/min', 'anon': '20/min', 'session': '600/min', 'partner': '600/min'},
     # Nombre de relais devant Django : sans cela, un faux X-Forwarded-For contournerait les limites.
     'NUM_PROXIES': env.int('NUM_PROXIES', 1),
     'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.LimitOffsetPagination',
@@ -89,6 +89,7 @@ SIMPLE_JWT = {
     'REFRESH_TOKEN_LIFETIME': timedelta(days=30),
     'ISSUER': 'kado',
 }
+TEAM_SESSION_LIFETIME = timedelta(hours=12)  # équipe Kado
 
 DATA_UPLOAD_MAX_MEMORY_SIZE = 256 * 1024
 SECURE_CONTENT_TYPE_NOSNIFF = True
@@ -99,6 +100,12 @@ if not DEBUG:
 
 # Réglages métier
 SMS_BACKEND = env('SMS_BACKEND', default='accounts.sms.ConsoleSms' if DEBUG else 'accounts.sms.NotConfigured')
+# E-mails de l'équipe Kado : smtp+tls://utilisateur:mot-de-passe@serveur:587
+vars().update(env.email_url('EMAIL_URL', default='consolemail://'))
+if not DEBUG and not env('EMAIL_URL', default=''):
+    EMAIL_BACKEND = 'accounts.mail.NotConfigured'
+EMAIL_TIMEOUT = 5  # le site abandonne au bout de 8 secondes
+DEFAULT_FROM_EMAIL = env('EMAIL_FROM', default='') or 'Kado <ne-pas-repondre@localhost>'
 # Notifications du site installé. Clé : python manage.py rappels --creer-cle
 PUSH_PRIVATE_KEY = env('PUSH_PRIVATE_KEY', default='')
 PUSH_CONTACT = env('PUSH_CONTACT', default='') or PUBLIC_URL  # adresse donnée aux navigateurs en cas de problème

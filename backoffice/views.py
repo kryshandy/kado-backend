@@ -5,7 +5,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from accounts.models import User
-from accounts.views import CameroonPhoneField
+from accounts.views import CameroonPhoneField, TeamEmailField
 from common.serializers import ReasonSerializer
 from ledger.reversal import reverse
 from ledger.views import TransactionListView, transactions
@@ -46,6 +46,7 @@ class ClientStatusSerializer(ReasonSerializer):
 
 class RoleSerializer(ReasonSerializer):
     phone = CameroonPhoneField()
+    email = TeamEmailField(required=False)
     role = serializers.ChoiceField([*User.AdminRole, ''])  # vide : retirer l'accès
 
 
@@ -143,7 +144,7 @@ class TeamView(APIView):
     def get(self, request):
         require(request.user, 'team.manage')
         return Response({'roles': {r: sorted(p) for r, p in ROLES.items()},
-                         'members': [{'id': u.id, 'name': f'{u.first_name} {u.last_name}'.strip() or u.phone, 'phone': u.phone, 'role': u.admin_role}
+                         'members': [{'id': u.id, 'name': f'{u.first_name} {u.last_name}'.strip() or u.phone, 'phone': u.phone, 'email': u.email, 'role': u.admin_role}
                                      for u in User.objects.exclude(admin_role='').order_by('created_at')]})
 
     def post(self, request):

@@ -76,6 +76,7 @@ class Shop:
 def call(method, path, user=None, data=None, **headers):
     client = APIClient()
     if user:
+        user.in_team_session = bool(user.admin_role)  # les vraies connexions sont dans test_team_login
         client.force_authenticate(user)
     return getattr(client, method)(f'/api/v1{path}', data, format='json', headers=headers)
 

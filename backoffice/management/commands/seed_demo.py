@@ -30,6 +30,7 @@ SHOPS = [
     (4, 'Chez Mama Ngono', 'restaurant', '#8A2B1D', 'ACTIVE', 'Mvog-Ada', 3.8630, 11.5290),
 ]
 MANAGER, CLIENT, ADMIN = '+237690000001', '+237690000002', '+237690000009'
+ADMIN_EMAIL = 'equipe@kado.test'
 
 
 class Command(BaseCommand):
@@ -45,7 +46,7 @@ class Command(BaseCommand):
         rules = json.loads((settings.BASE_DIR / 'contrats' / 'regles.json').read_text('utf-8'))
         manager = User.objects.create_user(MANAGER, first_name='Serge', last_name='Tabi')
         paul = User.objects.create_user(CLIENT, first_name='Paul', last_name='Essomba')
-        User.objects.create_user(ADMIN, first_name='Équipe', last_name='Kado', admin_role='SUPER_ADMIN')
+        User.objects.create_user(ADMIN, first_name='Équipe', last_name='Kado', admin_role='SUPER_ADMIN', email=ADMIN_EMAIL)
         for index, name, sector, color, status, area, latitude, longitude in SHOPS:
             merchant = Merchant.objects.create(name=name, sector=sector, color=color, status=status, plan='BUSINESS' if index == 1 else 'FREE')
             store = Store.objects.create(merchant=merchant, name='Principal', address=area, latitude=latitude, longitude=longitude)
@@ -57,7 +58,7 @@ class Command(BaseCommand):
             publish(Program.objects.create(merchant=merchant), definition.validated_data, display_text(definition.validated_data), owner)
         self._history(paul)
         self._activity()
-        self.stdout.write(f'Commerçant {MANAGER}, client {CLIENT}, équipe Kado {ADMIN}.')
+        self.stdout.write(f'Commerçant {MANAGER}, client {CLIENT}, équipe Kado {ADMIN_EMAIL}, sur /equipe.')
         self.stdout.write('Le code de connexion s’affiche dans le terminal du serveur.')
 
     def _history(self, paul):

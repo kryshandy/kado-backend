@@ -2,13 +2,14 @@ from django.conf import settings
 from rest_framework import serializers
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
+from rest_framework.throttling import AnonRateThrottle
 from rest_framework.views import APIView
 from rest_framework_simplejwt.views import TokenBlacklistView, TokenRefreshView
 
 from common.errors import KadoError
 
 from .models import User
-from .services import delete_account, login_with_code, send_login_code
+from .services import delete_account, login_team, login_with_code, send_login_code, send_team_code
 
 COOKIE = 'kado_refresh'
 
@@ -17,7 +18,7 @@ class CameroonPhoneField(serializers.RegexField):
     """Accepte « 6 91 23 45 67 » et renvoie +237691234567."""
 
     def __init__(self, **kwargs):
-        super().__init__(r'^\+2376\d{8}$', **kwargs)
+        super().__init__(r'^\+2376\d{8}$', error_messages={'invalid': 'Écrivez un numéro à 9 chiffres qui commence par 6.'}, **kwargs)
 
     def to_internal_value(self, data):
         digits = ''.join(c for c in str(data) if c.isdigit())
@@ -29,7 +30,31 @@ class PhoneSerializer(serializers.Serializer):
 
 
 class CodeSerializer(PhoneSerializer):
-    code = serializers.RegexField(r'^\d{6}$')
+    code = serializers.RegexField(r'^\d{6}$', error_messages={'invalid': 'Le code a 6 chiffres.'})
+
+
+class TeamEmailField(serializers.EmailField):
+    """Une adresse n'a qu'une écriture : sans majuscules ni espaces autour."""
+
+    def to_internal_value(self, data):
+        return super().to_internal_value(str(data).lower())
+
+
+class TeamEmailSerializer(serializers.Serializer):
+    email = TeamEmailField()
+
+
+class TeamCodeSerializer(TeamEmailSerializer):
+    code = serializers.RegexField(r'^\d{6}$', error_messages={'invalid': 'Le code a 6 chiffres.'})
+
+
+def _session(request, tokens, lifetime):
+    response = Response(tokens)
+    if request.headers.get('X-Kado-Client') == 'web':
+        # Dans un navigateur, le jeton long n'est jamais lisible par JavaScript.
+        response.set_cookie(COOKIE, response.data.pop('refresh'), max_age=lifetime, path='/api/v1/auth',
+                            httponly=True, secure=not settings.DEBUG, samesite='Strict')
+    return response
 
 
 class SendCodeView(APIView):
@@ -51,17 +76,41 @@ class LoginView(APIView):
     def post(self, request):
         data = CodeSerializer(data=request.data)
         data.is_valid(raise_exception=True)
-        tokens = login_with_code(**data.validated_data)
-        response = Response(tokens)
-        if request.headers.get('X-Kado-Client') == 'web':
-            # Dans un navigateur, le jeton long n'est jamais lisible par JavaScript.
-            response.set_cookie(COOKIE, response.data.pop('refresh'), max_age=settings.SIMPLE_JWT['REFRESH_TOKEN_LIFETIME'], path='/api/v1/auth',
-                                httponly=True, secure=not settings.DEBUG, samesite='Strict')
-        return response
+        return _session(request, login_with_code(**data.validated_data), settings.SIMPLE_JWT['REFRESH_TOKEN_LIFETIME'])
+
+
+class SendTeamCodeView(APIView):
+    authentication_classes = []
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        data = TeamEmailSerializer(data=request.data)
+        data.is_valid(raise_exception=True)
+        send_team_code(data.validated_data['email'])
+        # Même réponse que l'adresse soit connue ou non.
+        return Response(status=204)
+
+
+class TeamLoginView(APIView):
+    authentication_classes = []
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        data = TeamCodeSerializer(data=request.data)
+        data.is_valid(raise_exception=True)
+        return _session(request, login_team(**data.validated_data), settings.TEAM_SESSION_LIFETIME)
+
+
+class SessionThrottle(AnonRateThrottle):
+    """Beaucoup de téléphones partagent l'adresse de leur opérateur. Ces jetons signés ne se devinent pas : la limite peut être large."""
+
+    scope = 'session'
 
 
 class _CookieMixin:
     """Le web envoie son jeton par cookie, les mobiles dans le corps de la requête."""
+
+    throttle_classes = [SessionThrottle]
 
     def get_serializer(self, *args, **kwargs):
         data = kwargs.get('data')
@@ -103,7 +152,7 @@ class MeView(APIView):
         jobs = request.user.jobs.filter(is_active=True).select_related('merchant', 'store').order_by('merchant__name')
         return Response({
             **ProfileSerializer(request.user).data,
-            'adminRole': request.user.admin_role or None,
+            'adminRole': request.user.admin_role if request.user.in_team_session else None,
             'jobs': [{'merchantId': j.merchant_id, 'merchant': j.merchant.name, 'color': j.merchant.color, 'status': j.merchant.status,
                       'store': j.store and j.store.name, 'role': j.role, 'code': j.code, 'maxAmount': j.max_amount} for j in jobs],
         })
