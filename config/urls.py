@@ -48,6 +48,7 @@ api = [
     path('cashier/tickets', ledger.TicketView.as_view()),
     path('cashier/tickets/<uuid:ticket_id>', ledger.TicketStatusView.as_view()),
     path('cashier/rewards', ledger.ReserveRewardView.as_view()),
+    path('cashier/rewards/<uuid:reward_id>', ledger.RewardStatusView.as_view()),
     path('cashier/rewards/<uuid:reward_id>/deliver', ledger.DeliverRewardView.as_view()),
     path('cashier/credits', offline.CreditClientView.as_view()),
     path('cashier/sync', offline.SyncView.as_view()),

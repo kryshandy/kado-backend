@@ -10,13 +10,14 @@ from merchants.access import CASH_DESK, CORRECTION, current_staff
 from merchants.models import Merchant
 from reminders.services import as_rules, settings_of
 from sharing.models import ConsentEvent
+from sharing.services import client_label
 
 from . import rewards
-from .credit import credit_from_token, get_or_create_card
+from .credit import credit_from_token, describe, get_or_create_card
 from .models import Ticket, Transaction
 from .reversal import reverse
 from .services import describe_cards
-from .tickets import create_ticket
+from .tickets import cancel_ticket, create_ticket
 
 
 class AmountSerializer(serializers.Serializer):
@@ -49,7 +50,15 @@ class TicketStatusView(APIView):
         ticket = Ticket.objects.filter(pk=ticket_id).first()
         if ticket is None or ticket.merchant_id != staff.merchant_id:
             raise KadoError('NOT_FOUND')
-        return Response({'ticketId': ticket.id, 'used': ticket.used_at is not None})
+        answer = {'ticketId': ticket.id, 'used': ticket.used_at is not None, 'client': None, 'programs': []}
+        if ticket.used_at:
+            # Le même bilan que lorsque la caisse scanne le client.
+            answer |= {'client': client_label(ticket.used_by, ticket.merchant_id), 'programs': describe(ticket.transaction, replayed=True)['programs']}
+        return Response(answer)
+
+    def delete(self, request, ticket_id):
+        cancel_ticket(current_staff(request, CASH_DESK).merchant_id, ticket_id)
+        return Response(status=204)
 
 
 class ScanView(APIView):
@@ -61,6 +70,11 @@ class ReserveRewardView(APIView):
     def post(self, request):
         staff = current_staff(request, CASH_DESK)
         return Response(rewards.reserve(staff.merchant_id, validated(TokenSerializer, request)['token'], staff))
+
+
+class RewardStatusView(APIView):
+    def get(self, request, reward_id):
+        return Response(rewards.follow(current_staff(request, CASH_DESK).merchant_id, reward_id))
 
 
 class DeliverRewardView(APIView):

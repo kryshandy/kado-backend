@@ -23,11 +23,11 @@ from reminders.models import ReminderSettings
 
 # (exemple de règle, nom, secteur, couleur, statut, quartier de Yaoundé, position approximative)
 SHOPS = [
-    (0, 'Salon Élégance', 'coiffure', '#7A2E5D', 'ACTIVE', 'Bastos', 3.8895, 11.5117),
-    (1, 'Marché Horizon', 'supermarché', '#1F4E8C', 'ACTIVE', 'Essos', 3.8710, 11.5410),
+    (0, 'Salon Élégance', 'coiffure', '#7B2D5F', 'ACTIVE', 'Bastos', 3.8895, 11.5117),
+    (1, 'Marché Horizon', 'supermarché', '#016146', 'ACTIVE', 'Essos', 3.8710, 11.5410),
     (2, 'Jus Baobab', 'boissons', '#B8480F', 'ACTIVE', 'Mokolo', 3.8735, 11.5010),
-    (3, 'Pharmacie du Rond-Point', 'pharmacie', '#0B6E6A', 'PENDING', 'Centre-ville', 3.8660, 11.5180),
-    (4, 'Chez Mama Ngono', 'restaurant', '#8A2B1D', 'ACTIVE', 'Mvog-Ada', 3.8630, 11.5290),
+    (3, 'Pharmacie du Rond-Point', 'pharmacie', '#1F4E79', 'PENDING', 'Centre-ville', 3.8660, 11.5180),
+    (4, 'Chez Mama Ngono', 'restaurant', '#8A2B20', 'ACTIVE', 'Mvog-Ada', 3.8630, 11.5290),
 ]
 MANAGER, CLIENT, ADMIN = '+237690000001', '+237690000002', '+237690000009'
 ADMIN_EMAIL = 'equipe@kado.test'
@@ -49,7 +49,8 @@ class Command(BaseCommand):
         User.objects.create_user(ADMIN, first_name='Équipe', last_name='Kado', admin_role='SUPER_ADMIN', email=ADMIN_EMAIL)
         for index, name, sector, color, status, area, latitude, longitude in SHOPS:
             merchant = Merchant.objects.create(name=name, sector=sector, color=color, status=status, plan='BUSINESS' if index == 1 else 'FREE')
-            store = Store.objects.create(merchant=merchant, name='Principal', address=area, latitude=latitude, longitude=longitude)
+            store = Store.objects.create(merchant=merchant, name='Principal', address=area, latitude=latitude, longitude=longitude,
+                                         phone=f'+23769000020{index}', hours='Lundi à samedi, 8 h à 19 h')
             # Un responsable par commerce, sauf Tabi qui tient le supermarché.
             owner = manager if index == 1 else User.objects.create_user(f'+23769000010{index}')
             Staff.objects.create(user=owner, merchant=merchant, store=store, role='OWNER', code='1001')

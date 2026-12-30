@@ -2,6 +2,7 @@
 from django.db.models import Max
 from django.utils import timezone
 
+from loyalty.rules import next_tier
 from sharing.models import Consent, Scope
 from sharing.services import VISIT
 
@@ -22,10 +23,10 @@ def _describe(card):
         if not program.versions.all() or (program.id not in values and program.status != program.Status.ACTIVE):
             continue
         version, value = max(program.versions.all(), key=lambda v: v.number), values.get(program.id, 0)
-        tiers = version.definition['tiers']
+        tier = next_tier(version.definition, value) or version.definition['tiers'][-1]
         programs.append({
             'name': version.definition['name'], 'unit': version.definition['counter']['type'], 'text': version.display_text,
-            'value': value, 'next': next((t['threshold'] for t in tiers if t['threshold'] > value), tiers[-1]['threshold']),
+            'value': value, 'next': tier['threshold'], 'nextReward': tier['reward']['label'],
         })
     return {
         'merchant': {'id': card.merchant_id, 'name': card.merchant.name, 'sector': card.merchant.sector, 'color': card.merchant.color, 'status': card.merchant.status},

@@ -59,6 +59,15 @@ def confirm(client, reward_id):
     return _finish(reward, now, client)
 
 
+def follow(merchant_id, reward_id):
+    """La caisse regarde si le client a confirmé. Une réservation dépassée ne compte plus."""
+    reward = Reward.objects.filter(pk=reward_id, card__merchant_id=merchant_id).first()
+    if reward is None:
+        raise KadoError('NOT_FOUND')
+    lapsed = reward.status == Reward.Status.RESERVED and reward.reserved_until <= timezone.now()
+    return {'rewardId': reward.id, 'status': Reward.Status.AVAILABLE if lapsed else reward.status}
+
+
 @transaction.atomic
 def deliver(merchant_id, actor, reward_id):
     """La caisse a remis le cadeau. Sans cela, un client qui ne confirme pas pourrait s'en resservir."""

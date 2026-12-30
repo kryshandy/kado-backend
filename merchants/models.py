@@ -35,6 +35,8 @@ class Store(models.Model):
     address = models.CharField(max_length=200, blank=True)
     latitude = models.DecimalField(max_digits=9, decimal_places=6, null=True)
     longitude = models.DecimalField(max_digits=9, decimal_places=6, null=True)
+    phone = models.CharField(max_length=20, blank=True)  # celui de la boutique, visible de tous
+    hours = models.CharField(max_length=120, blank=True)  # texte libre : « Lundi à samedi, 8 h à 19 h »
 
 
 class Staff(models.Model):

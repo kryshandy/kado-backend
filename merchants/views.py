@@ -22,8 +22,12 @@ class MerchantSerializer(serializers.Serializer):
 class StoreSerializer(serializers.ModelSerializer):
     class Meta:
         model = Store
-        fields = ['id', 'name', 'address', 'latitude', 'longitude']
+        fields = ['id', 'name', 'address', 'latitude', 'longitude', 'phone', 'hours']
         extra_kwargs = {'latitude': {'coerce_to_string': False}, 'longitude': {'coerce_to_string': False}}
+
+    def validate_phone(self, value):
+        # Le même format que les comptes : le bouton « Appeler » marche partout.
+        return CameroonPhoneField().run_validation(value) if value.strip() else ''
 
     def validate(self, data):
         if not {'latitude', 'longitude'} & data.keys():
@@ -70,9 +74,11 @@ class ShopsView(APIView):
         shops = Merchant.objects.filter(status=Merchant.Status.ACTIVE).prefetch_related('stores', 'programs__versions').order_by('name')
         return Response([{
             'id': m.id, 'name': m.name, 'sector': m.sector, 'color': m.color,
-            'offers': [max(p.versions.all(), key=lambda v: v.number).display_text for p in m.programs.all() if p.status == 'ACTIVE'],
+            'offers': [v.display_text for v in rules],
+            # Le premier cadeau de chaque règle, pour le montrer sans relire toute la phrase.
+            'gifts': [v.definition['tiers'][0]['reward']['label'] for v in rules],
             'stores': StoreSerializer(m.stores.all(), many=True).data,
-        } for m in shops])
+        } for m in shops for rules in [[max(p.versions.all(), key=lambda v: v.number) for p in m.programs.all() if p.status == 'ACTIVE']]])
 
 
 class CreateMerchantView(APIView):

@@ -1,4 +1,5 @@
 from django.conf import settings
+from django.db import transaction
 from django.db.models import Sum
 from django.utils import timezone
 
@@ -39,6 +40,18 @@ def create_ticket(staff, amount):
     # Après « # », le jeton n'est jamais envoyé au serveur web : il n'apparaît dans aucun journal.
     return {'ticketId': ticket.id, 'token': token, 'qrUrl': f'{settings.PUBLIC_URL}/q#{token}',
             'amount': amount, 'expiresAt': ticket.expires_at}
+
+
+@transaction.atomic
+def cancel_ticket(merchant_id, ticket_id):
+    """Montant tapé de travers : le code affiché ne donne plus rien. Trop tard si le client l'a déjà scanné."""
+    ticket = Ticket.objects.select_for_update().filter(pk=ticket_id, merchant_id=merchant_id).first()
+    if ticket is None:
+        raise KadoError('NOT_FOUND')
+    if ticket.used_at:
+        raise KadoError('TICKET_USED')
+    ticket.expires_at = min(ticket.expires_at, timezone.now())
+    ticket.save(update_fields=['expires_at'])
 
 
 def ticket_id_from(token):

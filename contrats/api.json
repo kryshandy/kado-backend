@@ -78,10 +78,14 @@
       "POST"
     ],
     "/cashier/tickets/{}": [
+      "DELETE",
       "GET"
     ],
     "/cashier/rewards": [
       "POST"
+    ],
+    "/cashier/rewards/{}": [
+      "GET"
     ],
     "/cashier/rewards/{}/deliver": [
       "POST"

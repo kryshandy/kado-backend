@@ -8,6 +8,7 @@ from backoffice.models import Alert, AuditLog
 from common.errors import KadoError
 from common.tokens import token_kind
 from loyalty.engine import apply_programs
+from loyalty.rules import next_tier
 from merchants.models import Merchant, Staff
 
 from .models import Card, Ticket, Transaction
@@ -89,15 +90,16 @@ def describe(tx, replayed, new_card=False):
     programs = []
     for entry in tx.entries.select_related('version').order_by('id'):
         rule = entry.version.definition
+        tier = next_tier(rule, entry.counter_after)
         programs.append({
             'name': rule['name'], 'unit': rule['counter']['type'], 'gained': entry.gained, 'after': entry.counter_after,
             'text': entry.version.display_text,
-            'next': next((t['threshold'] for t in rule['tiers'] if t['threshold'] > entry.counter_after), None),
+            'next': tier and tier['threshold'], 'nextReward': tier and tier['reward']['label'],
         })
     merchant = tx.card.merchant
     return {
         'transactionId': tx.id, 'replayed': replayed, 'newCard': new_card, 'amount': tx.amount, 'occurredAt': tx.occurred_at,
-        'merchant': {'id': merchant.id, 'name': merchant.name, 'color': merchant.color},
+        'merchant': {'id': merchant.id, 'name': merchant.name, 'sector': merchant.sector, 'color': merchant.color},
         'programs': programs,
         'unlocked': [{'id': r.id, 'label': r.details['label'], 'expiresAt': r.expires_at} for r in tx.rewards.all()],
     }

@@ -77,10 +77,42 @@ class ShopManagementTest(TestCase):
         self.assertEqual(scan.status_code, 200)
 
         after = call('get', f'/cashier/tickets/{ticket_id}', shop.manager)
-        self.assertEqual((after.status_code, after.data['used']), (200, True))
+        self.assertEqual((after.status_code, after.data['used'], after.data['programs'][0]['gained']), (200, True, 1))
+        self.assertTrue(after.data['client'].startswith('Client n°'))  # rien partagé : la caisse ne voit qu'un numéro
+        self.assertEqual(code(call('delete', f'/cashier/tickets/{ticket_id}', shop.manager)), 'TICKET_USED')
 
         denied = call('get', f'/cashier/tickets/{ticket_id}', other.manager)
         self.assertEqual(code(denied), 'NOT_FOUND')
+
+    def test_cashier_can_cancel_a_ticket(self):
+        shop, other = Shop(), Shop()
+        created = call('post', '/cashier/tickets', shop.manager, {'amount': 1000}).data
+        path = f'/cashier/tickets/{created["ticketId"]}'
+        self.assertEqual(code(call('delete', path, other.manager)), 'NOT_FOUND')
+        self.assertEqual(call('delete', path, shop.manager).status_code, 204)
+        self.assertEqual(code(call('post', '/scan', Shop.user(), {'token': created['token']})), 'TICKET_EXPIRED')
+
+    def test_cashier_follows_the_gift_until_the_client_confirms(self):
+        shop, other, client = Shop(threshold=1), Shop(), Shop.user()
+        gift = call('post', '/scan', client, {'token': shop.ticket()}).data['unlocked'][0]['id']
+        path = f'/cashier/rewards/{gift}'
+        shown = call('post', f'/me/rewards/{gift}/show', client).data['token']
+        call('post', '/cashier/rewards', shop.manager, {'token': shown})
+        self.assertEqual(call('get', path, shop.manager).data['status'], 'RESERVED')
+        call('post', f'/me/rewards/{gift}/confirm', client)
+        self.assertEqual(call('get', path, shop.manager).data['status'], 'USED')
+        self.assertEqual(code(call('get', path, other.manager)), 'NOT_FOUND')
+
+    def test_store_shows_its_phone_and_hours(self):
+        shop = Shop()
+        shop.staff.role = 'OWNER'
+        shop.staff.save()
+        store = call('post', '/merchant/stores', shop.manager, {'name': 'Essos', 'phone': '6 99 00 00 01', 'hours': 'Lundi à samedi, 8 h à 19 h'})
+        self.assertEqual((store.status_code, store.data['phone']), (201, '+237699000001'))
+        self.assertEqual(call('patch', f'/merchant/stores/{store.data["id"]}', shop.manager, {'phone': '12'}).status_code, 400)
+        self.assertEqual(call('patch', f'/merchant/stores/{store.data["id"]}', shop.manager, {'phone': ''}).data['phone'], '')
+        shown = next(s for s in call('get', '/shops').data if s['id'] == str(shop.merchant.id) or s['id'] == shop.merchant.id)
+        self.assertEqual((shown['stores'][0]['hours'], shown['gifts']), ('Lundi à samedi, 8 h à 19 h', ['un cadeau']))
 
     def test_team_rules(self):
         shop = Shop()

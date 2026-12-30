@@ -46,7 +46,7 @@ class ResponsesTest(TestCase):
         merchant.save()
         shop.staff.role = 'OWNER'
         shop.staff.save()
-        store = Store.objects.create(merchant=merchant, name='Essos', address='Rond-point Essos', latitude='3.871', longitude='11.541')
+        store = Store.objects.create(merchant=merchant, name='Essos', address='Rond-point Essos', latitude='3.871', longitude='11.541', phone='+237699000001', hours='Lundi à samedi, 8 h à 19 h')
         ProgramVersion.objects.update(display_text='Après 2 achats : un cadeau.')
         User.objects.filter(pk=owner.pk).update(first_name='Serge', last_name='Tabi')
         client = Shop.user(first_name='Awa', last_name='Ngo', birth_date='1995-03-14', sex='F')
@@ -69,6 +69,7 @@ class ResponsesTest(TestCase):
         ticket = keep(owner, 'commerce', 'post', '/cashier/tickets', {'amount': 5000})
         keep(owner, 'commerce', 'get', f'/cashier/tickets/{ticket["ticketId"]}', name='/cashier/tickets/{}')
         first = keep(client, 'client', 'post', '/scan', {'token': ticket['token']})
+        keep(owner, 'commerce', 'get', f'/cashier/tickets/{ticket["ticketId"]}', name='/cashier/tickets/{} (scanné)')
         unlocked = do(client, 'post', '/scan', {'token': shop.ticket()}).data['unlocked']
         till, phone = register('/merchant/terminals', owner), register('/me/devices', client)
         keep(owner, 'commerce', 'post', '/cashier/sync', {'sales': [
@@ -89,6 +90,9 @@ class ResponsesTest(TestCase):
             keep(client, 'client', 'get', path)
         keep(client, 'client', 'get', sharing, name='/me/shops/{}/sharing')
         keep(client, 'client', 'post', f'/me/rewards/{unlocked[0]["id"]}/show', name='/me/rewards/{}/show')
+        code = do(client, 'post', f'/me/rewards/{unlocked[0]["id"]}/show').data['token']
+        reserved = keep(owner, 'commerce', 'post', '/cashier/rewards', {'token': code})
+        keep(owner, 'commerce', 'get', f'/cashier/rewards/{reserved["rewardId"]}', name='/cashier/rewards/{}')
         for path in ('/me', '/merchant', '/merchant/statistics', '/merchant/activity', '/merchant/stores', '/merchant/team', '/merchant/transactions',
                      '/merchant/clients', '/merchant/programs', '/merchant/terminals', '/merchant/api-keys'):
             keep(owner, 'commerce', 'get', path)

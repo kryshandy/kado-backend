@@ -46,6 +46,11 @@ def advance(definition, before, gained):
         before, after = 0, after - last
 
 
+def next_tier(definition, value):
+    """Le palier que le client vise. None quand tout est atteint."""
+    return next((t for t in definition['tiers'] if t['threshold'] > value), None)
+
+
 def max_cost_percent(definition):
     """Part maximale du chiffre d'affaires rendue aux clients fidèles.
 
