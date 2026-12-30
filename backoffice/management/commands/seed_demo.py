@@ -28,7 +28,10 @@ SHOPS = [
     (2, 'Jus Baobab', 'boissons', '#B8480F', 'ACTIVE', 'Mokolo', 3.8735, 11.5010),
     (3, 'Pharmacie du Rond-Point', 'pharmacie', '#1F4E79', 'PENDING', 'Centre-ville', 3.8660, 11.5180),
     (4, 'Chez Mama Ngono', 'restaurant', '#8A2B20', 'ACTIVE', 'Mvog-Ada', 3.8630, 11.5290),
+    (5, 'Mode Bassa', 'boutique', '#5B4A9E', 'ACTIVE', 'Nlongkak', 3.8810, 11.5180),
+    (6, 'Boulangerie du Rond-Point', 'autre', '#7A4B00', 'ACTIVE', 'Mvan', 3.8440, 11.5130),
 ]
+SANS_PAUL = {'Mode Bassa', 'Boulangerie du Rond-Point'}  # Paul les trouve dans l'annuaire, sans en avoir la carte
 MANAGER, CLIENT, ADMIN = '+237690000001', '+237690000002', '+237690000009'
 ADMIN_EMAIL = 'equipe@kado.test'
 
@@ -54,7 +57,7 @@ class Command(BaseCommand):
             # Un responsable par commerce, sauf Tabi qui tient le supermarché.
             owner = manager if index == 1 else User.objects.create_user(f'+23769000010{index}')
             Staff.objects.create(user=owner, merchant=merchant, store=store, role='OWNER', code='1001')
-            definition = DefinitionSerializer(data=rules[index]['definition'])
+            definition = DefinitionSerializer(data=rules[index if index < 5 else 1]['definition'])
             definition.is_valid(raise_exception=True)
             publish(Program.objects.create(merchant=merchant), definition.validated_data, display_text(definition.validated_data), owner)
         self._history(paul)
@@ -70,7 +73,7 @@ class Command(BaseCommand):
         for merchant in Merchant.objects.filter(status='ACTIVE'):
             staff, store = merchant.staff.first(), merchant.stores.first()
             for days in range(30, 0, -1):
-                for client in draw.sample(clients, draw.randint(1, 7)):
+                for client in draw.sample(clients[1:] if merchant.name in SANS_PAUL else clients, draw.randint(1, 7)):
                     moment = now - timedelta(days=days, minutes=draw.randint(0, 300))
                     ticket = Ticket.objects.create(merchant=merchant, store=store, staff=staff, amount=draw.randrange(1500, 24000, 100),
                                                    occurred_at=moment, received_at=now, expires_at=now + timedelta(hours=1))

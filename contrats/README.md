@@ -10,7 +10,7 @@ Le backend possède ce dossier. Le web et le mobile en gardent une copie : **ne 
 | `rappels.json` | Quels rappels, à quelle heure, pour quelles cartes | Situations écrites à la main, résultats enregistrés par les tests Django puis relus |
 | `passages.json` | Ce qu'on dit en passant près d'une boutique | Écrit à la main |
 | `ticket-hors-ligne.json` | Exemple de QR signé, avec des clés de test publiques | Écrit à la main |
-| `marque.json` | Couleurs, polices, arrondis | Écrit à la main |
+| `marque.json` | Couleurs, polices, arrondis, papier de chaque métier | Écrit à la main |
 
 ## Après un changement du serveur
 
