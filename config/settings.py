@@ -100,6 +100,12 @@ if not DEBUG:
 
 # Réglages métier
 SMS_BACKEND = env('SMS_BACKEND', default='accounts.sms.ConsoleSms' if DEBUG else 'accounts.sms.NotConfigured')
+# Pour accounts.sms.HttpSms : tout se règle ici, sans écrire de code. Exemples dans .env.example
+SMS_URL = env('SMS_URL', default='')
+SMS_AUTHORIZATION = env('SMS_AUTHORIZATION', default='')
+SMS_HEADERS = env('SMS_HEADERS', default='') or '{}'
+SMS_BODY = env('SMS_BODY', default='') or '{"to": "{phone}", "message": "{text}"}'
+SMS_FORMAT = env('SMS_FORMAT', default='') or 'json'
 # E-mails de l'équipe Kado : smtp+tls://utilisateur:mot-de-passe@serveur:587
 vars().update(env.email_url('EMAIL_URL', default='consolemail://'))
 if not DEBUG and not env('EMAIL_URL', default=''):

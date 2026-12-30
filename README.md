@@ -54,7 +54,8 @@ Copiez `.env.example` en `.env`, puis remplissez-le (voir « Réglages »).
 | `PUBLIC_URL` | Adresse du site, écrite dans les QR |
 | `NUM_PROXIES` | Nombre de relais devant Django. Un mauvais chiffre fausse les limites d'appels |
 | `CACHE_URL` | Redis, obligatoire dès qu'il y a plusieurs processus |
-| `SMS_BACKEND` | Classe d'envoi des SMS. En ligne, rien ne part tant qu'elle n'est pas écrite |
+| `SMS_BACKEND` | En ligne : `accounts.sms.HttpSms`. Sans lui, aucun code ne part |
+| `SMS_URL`, `SMS_AUTHORIZATION`, `SMS_HEADERS`, `SMS_BODY`, `SMS_FORMAT` | Adresse, clé et message du fournisseur de SMS. Exemples dans `.env.example` |
 | `EMAIL_URL`, `EMAIL_FROM` | Serveur et adresse d'envoi des codes de l'équipe Kado. En ligne et vide : personne n'entre dans l'administration |
 | `PUSH_PRIVATE_KEY` | Signe les rappels du site. Se crée avec `manage.py rappels --creer-cle`. Vide : pas de rappel sur le site |
 | `PUSH_CONTACT` | Adresse de contact donnée aux services de notification |
@@ -117,7 +118,7 @@ Ce projet possède les contrats. Après tout changement de route, de code d'erre
 
 1. Serveur Linux avec PostgreSQL, Redis et nginx. Le modèle nginx est dans `kado-web`, fichier `nginx.conf.exemple`.
 2. Dans `.env` : `DEBUG=false`, des secrets neufs, `ALLOWED_HOSTS`, `PUBLIC_URL` en https, `CACHE_URL`, `EMAIL_URL`, `EMAIL_FROM`.
-3. Écrire la classe du fournisseur de SMS dans `accounts/sms.py`, puis la déclarer dans `SMS_BACKEND`.
+3. Remplir les variables `SMS_…` avec l'adresse et la clé du fournisseur de SMS, puis envoyer un essai : `python manage.py essai_sms 6XXXXXXXX`.
 4. `python manage.py migrate`, puis `gunicorn config.wsgi`.
 5. Créer le premier administrateur : `python manage.py premier_admin --numero 6XXXXXXXX --email prenom@votre-domaine`.
 6. Programmer `manage.py rappels` chaque minute et `manage.py activite` chaque nuit.
