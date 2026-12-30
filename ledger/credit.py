@@ -49,8 +49,8 @@ def credit_ticket(ticket_id, client):
     Le verrou sur le ticket fait attendre les scans simultanés : un seul gagne, les autres
     voient ensuite qu'il est utilisé. Si la suite échoue, le ticket redevient libre.
     """
-    now = timezone.now()
     ticket = Ticket.objects.select_for_update().filter(pk=ticket_id).first()
+    now = timezone.now()  # lue après l'attente du verrou : une annulation passée entre-temps compte
     if ticket is None:
         raise KadoError('INVALID_TOKEN')
     if ticket.used_at:
@@ -94,6 +94,8 @@ def describe(tx, replayed, new_card=False):
         programs.append({
             'name': rule['name'], 'unit': rule['counter']['type'], 'gained': entry.gained, 'after': entry.counter_after,
             'text': entry.version.display_text,
+            # Le cycle vient de se terminer : le dernier palier atteint, pour montrer la carte pleine avant qu'elle reparte de zéro.
+            'completed': rule['tiers'][-1]['threshold'] if entry.gained > 0 and entry.counter_after == 0 else None,
             'next': tier and tier['threshold'], 'nextReward': tier and tier['reward']['label'],
         })
     merchant = tx.card.merchant

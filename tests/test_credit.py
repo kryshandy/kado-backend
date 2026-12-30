@@ -1,5 +1,7 @@
 from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
+from threading import Event
+from time import sleep
 
 from django.db import DatabaseError, connection, transaction
 from django.test import TestCase, TransactionTestCase
@@ -8,6 +10,7 @@ from django.utils import timezone
 from backoffice.models import Alert
 from ledger.credit import credit_ticket
 from ledger.models import Reward, Ticket, Transaction
+from ledger.tickets import cancel_ticket
 from merchants.models import Staff
 
 from .base import Shop, ago, call, code, register
@@ -70,6 +73,25 @@ class ConcurrencyTest(TransactionTestCase):
         # Un refus annule tout : le ticket n'est pas brûlé.
         self.assertEqual(Ticket.objects.filter(used_at=None).count(), 5)
 
+    def test_scan_waiting_behind_a_cancellation_gives_nothing(self):
+        shop, client = Shop(), Shop.user()
+        token = shop.ticket()
+        ticket_id, locked = Ticket.objects.get().id, Event()
+
+        def cancel():
+            with transaction.atomic():
+                Ticket.objects.select_for_update().get(pk=ticket_id)
+                locked.set()
+                sleep(.4)  # le scan a commencé et attend ce verrou
+                cancel_ticket(shop.merchant.id, ticket_id)
+
+        def late_scan():
+            locked.wait(5)
+            return scan(client, token)
+        _, answer = together([cancel, late_scan])
+        self.assertEqual(code(answer), 'TICKET_EXPIRED')
+        self.assertEqual(Transaction.objects.count(), 0)
+
     def test_offline_sale_sent_by_till_and_phone(self):
         shop, client = Shop(), Shop.user()
         till, phone = shop.terminal(), register('/me/devices', client)
@@ -95,7 +117,7 @@ class CreditTest(TestCase):
         scan(client, shop.ticket())
         result = scan(client, shop.ticket()).data
         self.assertEqual(result['unlocked'][0]['label'], 'un cadeau')
-        self.assertEqual(result['programs'][0]['after'], 0)
+        self.assertEqual((result['programs'][0]['after'], result['programs'][0]['completed']), (0, 2))
         card = call('get', '/me/cards', client).data[0]
         self.assertEqual((card['programs'][0]['value'], len(card['rewards'])), (0, 1))
 
@@ -131,6 +153,7 @@ class CreditTest(TestCase):
         token = call('post', f'/me/rewards/{reward}/show', client).data['token']
         call('post', '/cashier/rewards', shop.manager, {'token': token})
         Reward.objects.update(reserved_until=timezone.now() - timedelta(seconds=1))
+        self.assertEqual(call('get', '/me/cards', client).data[0]['rewards'][0]['status'], 'AVAILABLE')
         self.assertEqual(call('post', '/cashier/rewards', shop.manager, {'token': token}).status_code, 200)
         self.assertEqual(code(call('post', '/cashier/rewards', Shop().manager, {'token': token})), 'NOT_FOUND')
 

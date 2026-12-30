@@ -28,11 +28,14 @@ def _describe(card):
             'name': version.definition['name'], 'unit': version.definition['counter']['type'], 'text': version.display_text,
             'value': value, 'next': tier['threshold'], 'nextReward': tier['reward']['label'],
         })
+    now = timezone.now()
     return {
         'merchant': {'id': card.merchant_id, 'name': card.merchant.name, 'sector': card.merchant.sector, 'color': card.merchant.color, 'status': card.merchant.status},
         'clientNumber': card.client_number,
         'programs': programs,
-        'rewards': [{'id': r.id, 'label': r.details['label'], 'expiresAt': r.expires_at, 'status': r.status}
-                    for r in card.rewards.all() if r.status in (Reward.Status.AVAILABLE, Reward.Status.RESERVED) and r.expires_at > timezone.now()],
+        'rewards': [{'id': r.id, 'label': r.details['label'], 'expiresAt': r.expires_at,
+                     # La caisse a scanné puis laissé passer les 10 minutes : le cadeau est de nouveau libre.
+                     'status': r.status if r.status == Reward.Status.AVAILABLE or r.reserved_until > now else Reward.Status.AVAILABLE}
+                    for r in card.rewards.all() if r.status in (Reward.Status.AVAILABLE, Reward.Status.RESERVED) and r.expires_at > now],
         'stores': [{'id': s.id, 'name': s.name, 'latitude': s.latitude, 'longitude': s.longitude} for s in card.merchant.stores.all()],
     }
