@@ -35,10 +35,12 @@ def show(client, reward_id):
 def reserve(merchant_id, token, staff=None):
     payload = read_server_token(token, 'R')
     if payload['x'] < timezone.now().timestamp():
-        raise KadoError('REWARD_UNAVAILABLE')
+        raise KadoError('REWARD_CODE_EXPIRED')
+    if not Reward.objects.filter(pk=payload['id'], card__merchant_id=merchant_id).exists():
+        raise KadoError('REWARD_ELSEWHERE')
     reward, now = _locked(pk=payload['id'], card__merchant_id=merchant_id)
-    if reward.status != Reward.Status.AVAILABLE:
-        raise KadoError('REWARD_UNAVAILABLE')
+    if reward.status == Reward.Status.RESERVED:  # même pour le même compte : ouvert sur deux caisses, il le remettrait deux fois
+        raise KadoError('REWARD_RESERVED')
     reward.status, reward.reserved_by, reward.reserved_until = Reward.Status.RESERVED, staff, now + settings.REWARD_CODE_LIFETIME
     reward.save(update_fields=['status', 'reserved_by', 'reserved_until'])
     return {'rewardId': reward.id, 'reward': reward.details, 'status': reward.status}
@@ -57,6 +59,17 @@ def confirm(client, reward_id):
     if reward.status != Reward.Status.RESERVED:
         raise KadoError('REWARD_UNAVAILABLE')
     return _finish(reward, now, client)
+
+
+@transaction.atomic
+def release(staff, reward_id):
+    """« Pas maintenant » : le client retrouve son cadeau tout de suite."""
+    reward = Reward.objects.select_for_update().filter(pk=reward_id, card__merchant_id=staff.merchant_id).first()
+    if reward is None:
+        raise KadoError('NOT_FOUND')
+    if reward.status == Reward.Status.RESERVED and reward.reserved_by_id == staff.id:
+        reward.status, reward.reserved_by, reward.reserved_until = Reward.Status.AVAILABLE, None, None
+        reward.save(update_fields=['status', 'reserved_by', 'reserved_until'])
 
 
 def follow(merchant_id, reward_id):

@@ -47,6 +47,8 @@ python manage.py migrate
 python manage.py premier_admin --numero 6XXXXXXXX --email prenom@votre-domaine
 ```
 
+Sur l'offre gratuite de Render, il n'y a pas de terminal. Ajoutez `PREMIER_ADMIN_NUMERO` et `PREMIER_ADMIN_EMAIL` dans « Environment », enregistrez : le compte est créé au redémarrage. Connectez-vous sur `/equipe`, puis effacez ces deux variables.
+
 Démarrage : `gunicorn config.wsgi`. Vérification : `https://api.votre-domaine/health` répond.
 
 Deux tâches à programmer : `manage.py rappels` chaque minute, `manage.py activite` chaque nuit. `render.yaml` ne les crée pas.
@@ -71,3 +73,17 @@ flutter build appbundle --release --obfuscate --split-debug-info=symboles --dart
 2. La caisse affiche un code, le client le scanne : les points arrivent des deux côtés.
 3. Le client ouvre un cadeau, la caisse le scanne et le remet.
 4. Coupez le réseau du client, scannez, rétablissez : les points arrivent.
+
+## 7. Les versions suivantes
+
+Tout part de la branche `main`. À chaque `git push` sur `main`, GitHub lance les tests. S'ils réussissent :
+
+| Dépôt | Ce qui se passe |
+|---|---|
+| `kado-backend` | Render publie le serveur et met la base à jour |
+| `kado-web` | Render publie le site |
+| `kado-mobile` | GitHub publie une release avec `Kado.apk` et `Kado-Demo.apk` |
+
+Si un test échoue, rien n'est publié et la version en ligne reste en place. Poussez `kado-backend` en premier : le site et l'application comparent leurs contrats aux siens.
+
+Pour revenir en arrière : dans Render, page du service, « Rollback » sur une version précédente. Render ne défait pas les changements de la base.

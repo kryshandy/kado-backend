@@ -20,7 +20,7 @@
       "cycle": "RESET", "limits": { "maxCreditsPerClientPerDay": 3, "maxPointsPerTransaction": null }
     },
     "achats": [12500, 5000],
-    "texte": "Après 5 achats d’au moins 12 500 FCFA : 30 % de réduction.",
+    "texte": "Après 5 achats d’au moins 12 500 FCFA : 30 % de réduction, sans dépasser 15 000 FCFA.",
     "gagne": [1, 0], "apres": [1, 1], "recompenses": [[], []], "coutMax": 5
   },
   {
@@ -62,5 +62,18 @@
     "texte": "Pour 50 000 FCFA dépensés : un plat offert.",
     "gagne": [30000, 25000, 100000], "apres": [30000, 5000, 5000],
     "recompenses": [[], ["un plat offert"], ["un plat offert", "un plat offert"]], "coutMax": null
+  },
+  {
+    "nom": "Week-end : jours, heures et minimum se lisent sur la carte ; un achat ne donne pas plus de 20 cadeaux",
+    "definition": {
+      "name": "Week-end", "counter": { "type": "POINTS", "unit": "achat", "per": { "amount": 500, "points": 1 } },
+      "conditions": { "minAmount": 1000, "daysOfWeek": [6, 7], "timeWindows": [{ "start": "14:00", "end": "17:00" }], "storeIds": [] },
+      "tiers": [{ "threshold": 2, "reward": { "type": "GIFT", "value": null, "label": "un café", "maxDiscountAmount": null, "validDays": 30 } }],
+      "cycle": "CARRY_OVER", "limits": { "maxCreditsPerClientPerDay": 3, "maxPointsPerTransaction": null }
+    },
+    "achats": [900, 1500, 50000],
+    "texte": "1 point par 500 FCFA dépensés. 2 points = un café. Achat minimum : 1 000 FCFA. Jours : samedi, dimanche. Heures : 14:00 à 17:00.",
+    "gagne": [0, 3, 100], "apres": [0, 1, 1],
+    "recompenses": [[], ["un café"], ["un café", "un café", "un café", "un café", "un café", "un café", "un café", "un café", "un café", "un café", "un café", "un café", "un café", "un café", "un café", "un café", "un café", "un café", "un café", "un café"]], "coutMax": null
   }
 ]

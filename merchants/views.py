@@ -8,7 +8,7 @@ from accounts.views import CameroonPhoneField
 from common.errors import KadoError
 
 from .access import CASH_DESK, MANAGEMENT, current_staff
-from .models import Merchant, Staff, Store
+from .models import MAX_SALE, Merchant, Staff, Store
 from .services import add_staff, create_merchant, statistics, update_staff
 
 

@@ -39,6 +39,9 @@ class Store(models.Model):
     hours = models.CharField(max_length=120, blank=True)  # texte libre : « Lundi à samedi, 8 h à 19 h »
 
 
+MAX_SALE = 10_000_000  # aucune vente au-dessus, même pour le propriétaire
+
+
 class Staff(models.Model):
     class Role(models.TextChoices):
         CASHIER = 'CASHIER'

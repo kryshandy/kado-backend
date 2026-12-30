@@ -36,10 +36,14 @@ def describe(program):
             'publishedAt': version.published_at, 'definition': version.definition}
 
 
-def publish_request(request, program):
+def definition_from(request):
     data = DefinitionSerializer(data=request.data)
     data.is_valid(raise_exception=True)
-    publish(program, data.validated_data, display_text(data.validated_data), request.user)
+    return data.validated_data
+
+
+def publish_request(request, program, definition):
+    publish(program, definition, display_text(definition), request.user)
     return describe(program)
 
 
@@ -52,9 +56,14 @@ class ProgramsView(APIView):
     def post(self, request):
         staff = current_staff(request, [Staff.Role.OWNER])
         merchant = Merchant.objects.select_for_update().get(pk=staff.merchant_id)
+        definition = definition_from(request)
+        # Réponse perdue, puis second essai : la même règle en double ferait deux cadeaux à devoir.
+        for program in merchant.programs.filter(status=Program.Status.ACTIVE).prefetch_related('versions'):
+            if describe(program)['definition'] == definition:
+                return Response(describe(program), status=201)
         if merchant.plan == Merchant.Plan.FREE and merchant.programs.exclude(status=Program.Status.ENDED).exists():
             raise KadoError('PLAN_LIMIT')
-        return Response(publish_request(request, Program.objects.create(merchant=merchant)), status=201)
+        return Response(publish_request(request, Program.objects.create(merchant=merchant), definition), status=201)
 
 
 class ProgramView(APIView):
@@ -67,7 +76,13 @@ class ProgramView(APIView):
     @transaction.atomic
     def put(self, request, program_id):
         """Publie une nouvelle version. Les achats déjà faits gardent l'ancienne règle."""
-        return Response(publish_request(request, self._program(request, program_id)))
+        program = self._program(request, program_id)
+        current = program.versions.order_by('-number').first()
+        counter = request.data.get('counter') if isinstance(request.data, dict) else None
+        # 30 000 FCFA cumulés deviendraient 30 000 tampons : une autre unité demande une autre règle.
+        if current and isinstance(counter, dict) and counter.get('type') != current.definition['counter']['type']:
+            raise KadoError('COUNTER_CHANGED')
+        return Response(publish_request(request, program, definition_from(request)))
 
     @transaction.atomic
     def patch(self, request, program_id):

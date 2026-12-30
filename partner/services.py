@@ -23,6 +23,7 @@ from sharing.services import client_label
 from .models import ApiKey, ReceiptClaim, Refund, Sale, digest
 
 MAX_CLAIMS_PER_DAY = 10
+MAX_CORRECTIONS = 3
 
 
 def create_key(actor, store, label):
@@ -168,7 +169,13 @@ def claim_receipt(client, store, reference, amount):
     """Pour les logiciels qui ne savent ni appeler une API ni imprimer un QR."""
     User.objects.select_for_update().get(pk=client.pk)  # sinon des envois simultanés dépasseraient la limite
     today = timezone.now() - timedelta(days=1)
-    if not ReceiptClaim.objects.filter(client=client, store=store, reference=reference).exists():
+    claim = ReceiptClaim.objects.filter(client=client, store=store, reference=reference).first()
+    if claim and claim.amount != amount:
+        if claim.corrections >= MAX_CORRECTIONS:  # corriger une faute de frappe, pas deviner un montant
+            raise KadoError('TOO_MANY_REQUESTS')
+        claim.amount, claim.corrections = amount, claim.corrections + 1
+        claim.save(update_fields=['amount', 'corrections'])
+    elif claim is None:
         if ReceiptClaim.objects.filter(client=client, created_at__gte=today).count() >= MAX_CLAIMS_PER_DAY:
             raise KadoError('TOO_MANY_REQUESTS')
         ReceiptClaim.objects.create(client=client, store=store, reference=reference, amount=amount)

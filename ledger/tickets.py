@@ -6,7 +6,7 @@ from django.utils import timezone
 from common.days import local_day
 from common.errors import KadoError
 from common.tokens import read_server_token, seal_server_token
-from merchants.models import Merchant
+from merchants.models import Merchant, Staff
 
 from .models import LedgerEntry, Ticket
 
@@ -27,7 +27,8 @@ def open_ticket(staff, amount, **chosen):
     if staff.merchant.status != Merchant.Status.ACTIVE:
         raise KadoError('MERCHANT_UNAVAILABLE')
     now = timezone.now()
-    check_staff_limits(staff, amount, now)
+    if staff.role != Staff.Role.OWNER:  # ces limites protègent le propriétaire : seul à sa caisse, personne ne pourrait le débloquer
+        check_staff_limits(staff, amount, now)
     return Ticket.objects.create(
         merchant=staff.merchant, store_id=staff.store_id, staff=staff, amount=amount,
         occurred_at=now, received_at=now, expires_at=now + settings.TICKET_LIFETIME, **chosen,

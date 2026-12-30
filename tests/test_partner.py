@@ -116,6 +116,22 @@ class PartnerTest(TestCase):
         day = self.api('get', '/sales').data
         self.assertEqual((day['count'], day['totalAmount']), (2, 5700))
 
+    def test_mistyped_receipt_can_be_corrected(self):
+        receipt = {'storeId': str(self.store.id), 'reference': 'X-1', 'amount': 12000}
+        call('post', '/me/receipts', self.client_user, receipt)
+        call('post', '/me/receipts', self.client_user, {**receipt, 'amount': 13000})
+        self.assertEqual(self.api('post', '/sales/import', {'sales': [{'reference': 'X-1', 'amount': 13000}]}).data['results'][0]['status'], 'CREDITED')
+        answers = [call('post', '/me/receipts', self.client_user, {**receipt, 'reference': 'X-2', 'amount': n}).status_code for n in range(100, 105)]
+        self.assertEqual(answers, [200] * 4 + [429])  # corriger n'est pas deviner
+
+    def test_one_bad_line_does_not_stop_the_file(self):
+        self.shop.merchant.plan = 'BUSINESS'
+        self.shop.merchant.save()
+        rows = [{'reference': 'L-1', 'amount': 5000}, {'reference': 'L-2', 'amount': 5000, 'occurredAt': '2026-31-12T10:00:00'}, {'reference': 'L' * 80, 'amount': 5000}]
+        results = call('post', '/merchant/sales/import', self.shop.manager, {'storeId': str(self.store.id), 'sales': rows}).data['results']
+        self.assertEqual([r['status'] for r in results], ['WAITING_CLIENT', 'REJECTED', 'REJECTED'])
+        self.assertIn('date', results[1]['message'])
+
     def test_receipt_guessing_is_limited(self):
         for i in range(10):
             call('post', '/me/receipts', self.client_user, {'storeId': str(self.store.id), 'reference': f'G-{i}', 'amount': 100})

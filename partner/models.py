@@ -67,6 +67,7 @@ class ReceiptClaim(models.Model):
     store = models.ForeignKey(Store, models.PROTECT)
     reference = models.CharField(max_length=64)
     amount = models.PositiveIntegerField()
+    corrections = models.PositiveSmallIntegerField(default=0, db_default=0)  # l'ancienne version du serveur, encore en service pendant une mise à jour, ne connaît pas ce champ
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

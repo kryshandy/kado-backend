@@ -20,10 +20,11 @@ def reverse(tx_id, actor, reason, merchant_id=None):
     rewards = list(Reward.objects.select_for_update().filter(transaction=tx))
     if Transaction.objects.filter(reverses=tx).exists():
         raise KadoError('ALREADY_REVERSED')
-    if any(r.status in (Reward.Status.USED, Reward.Status.RESERVED) for r in rewards):
+    now = timezone.now()
+    # Une réservation dépassée ne compte plus : le cadeau n'a jamais été remis.
+    if any(r.status == Reward.Status.USED or (r.status == Reward.Status.RESERVED and r.reserved_until > now) for r in rewards):
         raise KadoError('REWARD_ALREADY_USED')
 
-    now = timezone.now()
     inverse = Transaction.objects.create(card=tx.card, staff=None, kind=Transaction.Kind.REVERSAL, amount=tx.amount,
                                          occurred_at=now, created_at=now, reverses=tx, reason=reason)
     for entry in entries:

@@ -54,6 +54,15 @@ class OfflineTest(TestCase):
         self.assertEqual(code(scan(2, 48)), 'LIMIT_REACHED')
         self.assertEqual(scan(3, 0).data['programs'][0]['name'], 'Nouvelle règle')
 
+    def test_owner_offline_sale_is_kept_but_watched(self):
+        shop = Shop()
+        till, big = shop.terminal(), {'a': 900_000, 't': ago(), 's': '1042'}
+        self.assertEqual(self.sync(shop, {'sale': till.sign('O', n=1, **big)})[0]['code'], 'AMOUNT_TOO_HIGH')
+        shop.staff.role = 'OWNER'
+        shop.staff.save()
+        self.assertNotIn('code', self.sync(shop, {'sale': till.sign('O', n=2, **big)})[0])
+        self.assertEqual(Alert.objects.get().kind, 'OWNER_OFFLINE')
+
     def test_revoked_or_foreign_till(self):
         mine, other = Shop(), Shop()
         till = mine.terminal()

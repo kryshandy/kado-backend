@@ -77,7 +77,14 @@ def _seller(device, sale, sold_at):
     staff = Staff.objects.filter(merchant_id=device.merchant_id, code=sale['s']).first()
     if staff is None:
         raise KadoError('INVALID_TOKEN')
-    check_staff_limits(staff, sale['a'], sold_at)
+    try:
+        check_staff_limits(staff, sale['a'], sold_at)
+    except KadoError as over:
+        if staff.role != Staff.Role.OWNER:
+            raise
+        # Le client est déjà parti : on garde la vente. Mais le matricule vient de l'appareil, pas d'une connexion, donc l'équipe Kado regarde.
+        Alert.objects.create(merchant_id=device.merchant_id, kind=Alert.Kind.OWNER_OFFLINE,
+                             details={'device': device.id, 'sequence': sale['n'], 'montant': sale['a'], 'limite': over.code})
     return staff
 
 

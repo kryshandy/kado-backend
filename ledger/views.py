@@ -76,6 +76,10 @@ class RewardStatusView(APIView):
     def get(self, request, reward_id):
         return Response(rewards.follow(current_staff(request, CASH_DESK).merchant_id, reward_id))
 
+    def delete(self, request, reward_id):
+        rewards.release(current_staff(request, CASH_DESK), reward_id)
+        return Response(status=204)
+
 
 class DeliverRewardView(APIView):
     def post(self, request, reward_id):

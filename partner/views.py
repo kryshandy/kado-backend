@@ -14,7 +14,7 @@ from common.serializers import ReasonSerializer
 from ledger import rewards
 from ledger.views import validated
 from merchants.access import MANAGEMENT, current_staff
-from merchants.models import Merchant, Staff, Store
+from merchants.models import MAX_SALE, Merchant, Staff, Store
 from offline.sync import sync_sales
 from offline.views import SyncSerializer, register_device
 
@@ -54,8 +54,27 @@ class ImportSerializer(serializers.Serializer):
     sales = SaleSerializer(many=True, allow_empty=False, max_length=500)
 
 
-class StoreImportSerializer(ImportSerializer):
+class StoreImportSerializer(serializers.Serializer):
     storeId = serializers.UUIDField()
+    sales = serializers.ListField(child=serializers.DictField(), allow_empty=False, max_length=500)
+
+
+def _import_by_hand(store, max_amount, rows):
+    """Un fichier a toujours une ligne étrange : elle est refusée seule, avec sa raison, et les autres passent."""
+    results, good = [None] * len(rows), []
+    for i, row in enumerate(rows):
+        sale = SaleSerializer(data=row)
+        if sale.is_valid():
+            good.append((i, sale.validated_data))
+        else:
+            wrong = next((FIELDS[f] for f in FIELDS if f in sale.errors), 'ligne illisible')
+            results[i] = {'reference': str(row.get('reference', ''))[:64], 'status': 'REJECTED', 'code': 'INVALID_INPUT', 'message': f'À corriger : {wrong}.'}
+    for (i, _), result in zip(good, services.import_sales(store, max_amount, [sale for _, sale in good])):
+        results[i] = result
+    return results
+
+
+FIELDS = {'reference': 'numéro de ticket', 'amount': 'montant', 'occurredAt': 'date', 'clientCode': 'code du client'}
 
 
 class RefundSerializer(serializers.Serializer):
@@ -210,7 +229,7 @@ class MerchantImportView(APIView):
         store = staff.merchant.stores.filter(pk=data['storeId']).first()
         if store is None:
             raise KadoError('NOT_FOUND')
-        results = services.import_sales(store, staff.max_amount, data['sales'])
+        results = _import_by_hand(store, MAX_SALE if staff.role == Staff.Role.OWNER else staff.max_amount, data['sales'])
         AuditLog.objects.create(actor_id=request.user.id, merchant_id=staff.merchant_id, action='SALES_IMPORTED', object_id=str(store.id), details={'lignes': len(results)})
         return Response({'results': results})
 

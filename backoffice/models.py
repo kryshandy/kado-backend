@@ -18,6 +18,7 @@ class Alert(models.Model):
     class Kind(models.TextChoices):
         DEVICE_CONFLICT = 'DEVICE_CONFLICT'  # même numéro de vente, autre contenu
         SAME_CASHIER = 'SAME_CASHIER'  # un caissier crédite toujours le même client
+        OWNER_OFFLINE = 'OWNER_OFFLINE'  # grosse vente sans réseau au nom du propriétaire : c'est l'appareil qui le dit
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     merchant = models.ForeignKey('merchants.Merchant', models.PROTECT)

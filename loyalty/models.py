@@ -25,7 +25,7 @@ class ProgramVersion(models.Model):
     program = models.ForeignKey(Program, models.PROTECT, related_name='versions')
     number = models.PositiveIntegerField()
     definition = models.JSONField()
-    display_text = models.CharField(max_length=500)
+    display_text = models.TextField()
     published_by = models.ForeignKey(settings.AUTH_USER_MODEL, models.PROTECT)
     published_at = models.DateTimeField()
 

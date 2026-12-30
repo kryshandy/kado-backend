@@ -28,6 +28,8 @@ def _describe(card):
             'name': version.definition['name'], 'unit': version.definition['counter']['type'], 'text': version.display_text,
             'value': value, 'next': tier['threshold'], 'nextReward': tier['reward']['label'],
         })
+    # La règle la plus proche du cadeau d'abord : c'est elle que montre la carte.
+    programs.sort(key=lambda p: -p['value'] / p['next'])
     now = timezone.now()
     return {
         'merchant': {'id': card.merchant_id, 'name': card.merchant.name, 'sector': card.merchant.sector, 'color': card.merchant.color, 'status': card.merchant.status},

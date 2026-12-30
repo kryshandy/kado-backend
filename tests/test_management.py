@@ -47,7 +47,7 @@ class ShopManagementTest(TestCase):
         definition = Shop().definition
         program = call('post', '/merchant/programs', owner, definition)
         self.assertEqual(program.status_code, 201)
-        self.assertEqual(code(call('post', '/merchant/programs', owner, definition)), 'PLAN_LIMIT')
+        self.assertEqual(code(call('post', '/merchant/programs', owner, {**definition, 'name': 'Une autre'})), 'PLAN_LIMIT')
         self.assertEqual(code(call('post', '/cashier/tickets', owner, {'amount': 1000})), 'MERCHANT_UNAVAILABLE')
         call('post', f'/admin/merchants/{shop["id"]}/status', admin, {'status': 'ACTIVE', 'reason': 'Téléphone et position vérifiés'})
         self.assertIn('Chez Ada', [s['name'] for s in call('get', '/shops').data])
@@ -180,6 +180,7 @@ class KadoTeamTest(TestCase):
         shop, client = Shop(), Shop.user(first_name='Paul')
         call('post', '/scan', client, {'token': shop.ticket()})
         old = client.phone
+        Staff.objects.filter(pk=shop.staff.pk).update(role='OWNER')
         self.assertEqual(call('delete', '/me', shop.manager).status_code, 403)
         self.assertEqual(call('delete', '/me', client).status_code, 204)
         self.assertFalse(User.objects.filter(phone=old).exists())

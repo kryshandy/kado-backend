@@ -26,24 +26,33 @@ def increment(definition, amount):
     if counter['type'] == 'CUMULATIVE_AMOUNT':
         return amount
     points = amount // counter['per']['amount'] * counter['per']['points']
-    return min(points, definition['limits']['maxPointsPerTransaction'] or points)
+    return min(points, definition['limits'].get('maxPointsPerTransaction') or points)
 
 
-def advance(definition, before, gained):
+# Au-delà, un seul achat donnerait des centaines de cadeaux : la règle est mal réglée, le surplus ne donne rien.
+MAX_CYCLES = 20
+
+
+def advance(definition, before, gained, rewarded=None):
     """Renvoie (nouvelle valeur, paliers débloqués).
 
     Le cycle se termine au DERNIER palier seulement. Sinon un programme à deux paliers
     (200 puis 500 points) reviendrait à zéro à 200 et n'atteindrait jamais 500.
+
+    rewarded : la valeur jusqu'où les paliers ont déjà été récompensés. Elle diffère du compteur
+    quand le commerçant vient de baisser un seuil que le client avait dépassé.
     """
     thresholds = [t['threshold'] for t in definition['tiers']]
     last, after, unlocked = thresholds[-1], before + gained, []
-    while True:
-        unlocked += [i for i, t in enumerate(thresholds) if before < t <= after]
+    rewarded = before if rewarded is None else rewarded
+    for _ in range(MAX_CYCLES):
+        unlocked += [i for i, t in enumerate(thresholds) if rewarded < t <= after]
         if after < last:
             return after, unlocked
         if definition['cycle'] == 'RESET':
             return 0, unlocked
-        before, after = 0, after - last
+        rewarded, after = 0, after - last
+    return after % last, unlocked
 
 
 def next_tier(definition, value):
@@ -70,6 +79,21 @@ def _plural(n, word):
     return f'{_number(n)} {word}{"s" if n > 1 and not word.endswith("s") else ""}'
 
 
+DAYS = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche']
+
+
+def _gift(reward):
+    limit = reward.get('maxDiscountAmount')
+    return reward['label'] + (f', sans dépasser {_number(limit)} FCFA' if limit and reward['type'] == 'PERCENT_DISCOUNT' else '')
+
+
+def _when(conditions):
+    """Ce qui peut faire refuser un achat se lit sur la carte, pas à la caisse."""
+    days, windows = conditions['daysOfWeek'], conditions['timeWindows']
+    text = f' Jours : {", ".join(DAYS[d - 1] for d in days)}.' if len(days) < 7 else ''
+    return text + (f' Heures : {", ".join(w["start"] + " à " + w["end"] for w in windows)}.' if windows else '')
+
+
 def display_text(definition):
     """La phrase unique que voient le commerçant avant de publier et le client sur sa carte."""
     counter, tiers = definition['counter'], definition['tiers']
@@ -77,16 +101,18 @@ def display_text(definition):
     at_least = f' d’au moins {_number(minimum)} FCFA' if minimum else ''
 
     def rewards(unit):
-        return ' ; '.join(f'{_plural(t["threshold"], unit)} = {t["reward"]["label"]}' for t in tiers)
+        return ' ; '.join(f'{_plural(t["threshold"], unit)} = {_gift(t["reward"])}' for t in tiers)
 
+    when = _when(definition['conditions'])
+    floor = f' Achat minimum : {_number(minimum)} FCFA.' if minimum else ''
     if counter['type'] == 'POINTS':
         per = counter['per']
-        return f'{_plural(per["points"], "point")} par {_number(per["amount"])} FCFA dépensés. {rewards("point")}.'
+        return f'{_plural(per["points"], "point")} par {_number(per["amount"])} FCFA dépensés. {rewards("point")}.{floor}{when}'
     if counter['type'] == 'CUMULATIVE_AMOUNT':
-        return ' ; '.join(f'Pour {_number(t["threshold"])} FCFA dépensés : {t["reward"]["label"]}' for t in tiers) + '.'
+        return ' ; '.join(f'Pour {_number(t["threshold"])} FCFA dépensés : {_gift(t["reward"])}' for t in tiers) + f'.{floor}{when}'
     if len(tiers) > 1:
-        return f'À chaque {counter["unit"]}{at_least}, 1 tampon. {rewards("tampon")}.'
-    return f'Après {_plural(tiers[0]["threshold"], counter["unit"])}{at_least} : {tiers[0]["reward"]["label"]}.'
+        return f'À chaque {counter["unit"]}{at_least}, 1 tampon. {rewards("tampon")}.{when}'
+    return f'Après {_plural(tiers[0]["threshold"], counter["unit"])}{at_least} : {_gift(tiers[0]["reward"])}.{when}'
 
 
 def simulate(definition, amounts):

@@ -102,8 +102,14 @@ def login_team(email, code):
 @transaction.atomic
 def delete_account(user):
     """Retire l'identité. Les achats restent dans la comptabilité des commerces, mais anonymes."""
-    if user.jobs.filter(is_active=True).exists() or user.admin_role:
-        raise KadoError('FORBIDDEN')  # quitter d'abord son équipe, pour ne pas laisser un commerce sans responsable
+    if user.admin_role:
+        raise KadoError('TEAM_ACCOUNT')
+    jobs = user.jobs.filter(is_active=True)
+    if jobs.filter(role='OWNER').exclude(merchant__status__in=['REJECTED', 'CLOSED']).exists():
+        raise KadoError('OWNER_ACCOUNT')  # un commerce ouvert ne reste pas sans responsable
+    for job in jobs:  # un employé part librement : il n'a pas toujours choisi d'être ajouté
+        AuditLog.objects.create(actor_id=user.id, merchant_id=job.merchant_id, action='STAFF_UPDATED', object_id=str(job.id), details={'is_active': False})
+    jobs.update(is_active=False)
     user.phone = f'x{secrets.token_hex(7)}'
     user.first_name = user.last_name = user.sex = ''
     user.birth_date, user.is_active = None, False

@@ -92,3 +92,5 @@ api = [
 ]
 
 urlpatterns = [path('health', health), path('api/v1/', include(api)), path('api/partner/v1/', include('partner.urls'))]
+
+handler404, handler500 = 'common.pages.not_found', 'common.pages.broken'

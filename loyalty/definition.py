@@ -80,9 +80,9 @@ class DefinitionSerializer(serializers.Serializer):
 
     def validate(self, data):
         # Appliquer la limite par défaut si non fournie, en fonction du type de contre
-        if not data.get('limits') and 'counter' in data:
-            counter_type = data['counter'].get('type', 'STAMPS')
-            data['limits'] = {'maxCreditsPerClientPerDay': _max_credits_per_client_per_day(counter_type)}
+        limits = data.setdefault('limits', {})
+        limits.setdefault('maxCreditsPerClientPerDay', _max_credits_per_client_per_day(data['counter']['type']))
+        limits.setdefault('maxPointsPerTransaction', None)
         return data
 
     def validate_tiers(self, tiers):

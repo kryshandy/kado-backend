@@ -49,6 +49,8 @@ def credit_ticket(ticket_id, client):
     Le verrou sur le ticket fait attendre les scans simultanés : un seul gagne, les autres
     voient ensuite qu'il est utilisé. Si la suite échoue, le ticket redevient libre.
     """
+    if not client.is_active:
+        raise KadoError('FORBIDDEN')
     ticket = Ticket.objects.select_for_update().filter(pk=ticket_id).first()
     now = timezone.now()  # lue après l'attente du verrou : une annulation passée entre-temps compte
     if ticket is None:

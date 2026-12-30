@@ -1,4 +1,5 @@
 from django.conf import settings
+from django.utils import timezone
 from rest_framework import serializers
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
@@ -7,6 +8,7 @@ from rest_framework.views import APIView
 from rest_framework_simplejwt.views import TokenBlacklistView, TokenRefreshView
 
 from common.errors import KadoError
+from merchants.models import MAX_SALE
 
 from .models import User
 from .services import delete_account, login_team, login_with_code, send_login_code, send_team_code
@@ -141,6 +143,11 @@ class ProfileSerializer(serializers.ModelSerializer):
     lastName = serializers.CharField(source='last_name', max_length=60, required=False, allow_blank=True)
     birthDate = serializers.DateField(source='birth_date', required=False, allow_null=True)
 
+    def validate_birthDate(self, value):
+        if value and not (1900 <= value.year and value <= timezone.localdate()):
+            raise serializers.ValidationError('Vérifiez l’année de naissance.')
+        return value
+
     class Meta:
         model = User
         fields = ['id', 'phone', 'firstName', 'lastName', 'birthDate', 'sex']
@@ -154,7 +161,7 @@ class MeView(APIView):
             **ProfileSerializer(request.user).data,
             'adminRole': request.user.admin_role if request.user.in_team_session else None,
             'jobs': [{'merchantId': j.merchant_id, 'merchant': j.merchant.name, 'color': j.merchant.color, 'status': j.merchant.status,
-                      'store': j.store and j.store.name, 'role': j.role, 'code': j.code, 'maxAmount': j.max_amount} for j in jobs],
+                      'store': j.store and j.store.name, 'role': j.role, 'code': j.code, 'maxAmount': MAX_SALE if j.role == 'OWNER' else j.max_amount} for j in jobs],
         })
 
     def delete(self, request):

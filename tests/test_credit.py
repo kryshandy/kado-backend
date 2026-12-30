@@ -155,7 +155,7 @@ class CreditTest(TestCase):
         Reward.objects.update(reserved_until=timezone.now() - timedelta(seconds=1))
         self.assertEqual(call('get', '/me/cards', client).data[0]['rewards'][0]['status'], 'AVAILABLE')
         self.assertEqual(call('post', '/cashier/rewards', shop.manager, {'token': token}).status_code, 200)
-        self.assertEqual(code(call('post', '/cashier/rewards', Shop().manager, {'token': token})), 'NOT_FOUND')
+        self.assertEqual(code(call('post', '/cashier/rewards', Shop().manager, {'token': token})), 'REWARD_ELSEWHERE')
 
     def test_ledger_cannot_be_rewritten(self):
         scan(Shop.user(), Shop().ticket())

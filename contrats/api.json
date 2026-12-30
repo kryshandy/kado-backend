@@ -85,6 +85,7 @@
       "POST"
     ],
     "/cashier/rewards/{}": [
+      "DELETE",
       "GET"
     ],
     "/cashier/rewards/{}/deliver": [
@@ -250,6 +251,7 @@
     "AMOUNT_TOO_HIGH",
     "CLIENT_CODE_STALE",
     "CODE_INCORRECT",
+    "COUNTER_CHANGED",
     "DEVICE_CLOCK",
     "DEVICE_CONFLICT",
     "DEVICE_REVOKED",
@@ -261,13 +263,18 @@
     "MERCHANT_UNAVAILABLE",
     "NOT_FOUND",
     "OFFLINE_TOO_OLD",
+    "OWNER_ACCOUNT",
     "PLAN_LIMIT",
     "REFERENCE_CONFLICT",
     "REFUND_TOO_HIGH",
     "REWARD_ALREADY_USED",
+    "REWARD_CODE_EXPIRED",
+    "REWARD_ELSEWHERE",
+    "REWARD_RESERVED",
     "REWARD_UNAVAILABLE",
     "SELF_CREDIT_BLOCKED",
     "STAFF_CAP_REACHED",
+    "TEAM_ACCOUNT",
     "TICKET_EXPIRED",
     "TICKET_USED",
     "TOO_MANY_REQUESTS",
@@ -371,7 +378,8 @@
     ],
     "alerte": [
       "DEVICE_CONFLICT",
-      "SAME_CASHIER"
+      "SAME_CASHIER",
+      "OWNER_OFFLINE"
     ],
     "venteEnvoyee": [
       "CREDITED",
