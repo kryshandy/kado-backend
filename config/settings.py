@@ -100,6 +100,8 @@ if not DEBUG:
     SECURE_HSTS_SECONDS = 31_536_000
 
 # Réglages métier
+# Comptes d'essai en ligne, avec un code fixe. À retirer avant d'ouvrir Kado au public : ils se ferment au redémarrage.
+COMPTES_ESSAI = env.bool('COMPTES_ESSAI', False)
 SMS_BACKEND = env('SMS_BACKEND', default='accounts.sms.ConsoleSms' if DEBUG else 'accounts.sms.NotConfigured')
 # Pour accounts.sms.HttpSms : tout se règle ici, sans écrire de code. Exemples dans .env.example
 SMS_URL = env('SMS_URL', default='')

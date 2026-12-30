@@ -69,6 +69,8 @@ flutter build appbundle --release --obfuscate --split-debug-info=symboles --dart
 
 ## 6. Dernier contrôle, avec deux vrais téléphones
 
+D'abord, fermez les comptes d'essai : `COMPTES_ESSAI` à `false` dans `render.yaml`, puis poussez sur `main`.
+
 1. Un client s'inscrit et reçoit son SMS.
 2. La caisse affiche un code, le client le scanne : les points arrivent des deux côtés.
 3. Le client ouvre un cadeau, la caisse le scanne et le remet.

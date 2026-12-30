@@ -3,6 +3,7 @@ import os
 from django.core.management.base import BaseCommand, CommandError
 from rest_framework import serializers
 
+from accounts.essai import TEAM_DOMAIN
 from accounts.models import User
 from accounts.views import CameroonPhoneField, TeamEmailField
 
@@ -35,7 +36,7 @@ class Command(BaseCommand):
         if not data.is_valid():
             raise CommandError('Numéro ou adresse e-mail incorrects.')
         phone, email = data.validated_data['phone'], data.validated_data['email']
-        if User.objects.filter(admin_role=User.AdminRole.SUPER_ADMIN, email__isnull=False, is_active=True).exclude(phone=phone).exists():
+        if User.objects.filter(admin_role=User.AdminRole.SUPER_ADMIN, email__isnull=False, is_active=True).exclude(phone=phone).exclude(email__endswith=TEAM_DOMAIN).exists():
             raise CommandError('Un super administrateur existe déjà : il donne les rôles depuis « Équipe et rôles ».')
         if User.objects.filter(email=email).exclude(phone=phone).exists():
             raise CommandError('Cette adresse sert déjà à une autre personne.')

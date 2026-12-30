@@ -16,6 +16,7 @@ from common.errors import KadoError
 from reminders.models import ReminderSettings
 
 from .authentication import TEAM
+from .essai import trial_code
 from .mail import NotConfigured
 from .models import LoginCode, User
 
@@ -34,7 +35,7 @@ def _new_code(target):
     # Limité par destinataire : chaque SMS coûte de l'argent, et chaque message dérange.
     if LoginCode.objects.filter(target=target, created_at__gt=now - CODES_WINDOW).count() >= MAX_CODES:
         raise KadoError('TOO_MANY_REQUESTS')
-    code = f'{secrets.randbelow(1_000_000):06d}'
+    code = trial_code(target) or f'{secrets.randbelow(1_000_000):06d}'
     LoginCode.objects.create(target=target, code_hash=_hash(target, code), created_at=now)
     return code
 
@@ -55,7 +56,10 @@ def _check_code(target, code):
 
 
 def send_login_code(phone):
-    import_string(settings.SMS_BACKEND)().send(phone, f'{_new_code(phone)} est votre code Kado. Ne le donnez à personne, même en caisse.')
+    code = _new_code(phone)
+    if trial_code(phone):
+        return  # personne au bout de ce numéro
+    import_string(settings.SMS_BACKEND)().send(phone, f'{code} est votre code Kado. Ne le donnez à personne, même en caisse.')
 
 
 def login_with_code(phone, code):
@@ -74,6 +78,8 @@ def _team_member(email):
 
 def send_team_code(email):
     code = _new_code(email)
+    if trial_code(email):
+        return
     mailer = get_connection()
     if _team_member(email) is None:
         # Rien ne part, et la réponse ne dit pas que l'adresse est inconnue. Un serveur d'envoi absent reste une erreur pour tous.

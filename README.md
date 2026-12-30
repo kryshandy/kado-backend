@@ -40,6 +40,25 @@ Copiez `.env.example` en `.env`, puis remplissez-le (voir « Réglages »).
 
 `seed_demo` crée des données inventées : commerçant `6 90 00 00 01`, client `6 90 00 00 02`, équipe Kado `equipe@kado.test` sur `/equipe`. Le code de connexion s'affiche dans la fenêtre du serveur.
 
+### Comptes d'essai en ligne
+
+Avec `COMPTES_ESSAI=true`, `manage.py comptes_essai` crée un compte par rôle. Le code est fixe et s'affiche dans les journaux au démarrage : il dépend du secret du serveur et n'est écrit nulle part dans ce dépôt.
+
+| Numéro | Rôle |
+|---|---|
+| 600 000 001 | Cliente avec des cartes et un cadeau |
+| 600 000 002 | Caissière |
+| 600 000 003 | Propriétaire de deux établissements, gérant d'un second commerce |
+| 600 000 004 | Gérante |
+| 600 000 005 | Chef de caisse |
+| 600 000 006 | Propriétaire, offre gratuite |
+| 600 000 007 | Propriétaire d'un commerce en attente |
+| 600 000 008 | Propriétaire d'un commerce suspendu |
+| 600 000 009 | Client sans carte |
+| 600 000 200 à 999 | Libres, pour essayer une inscription |
+
+Équipe Kado, sur `/equipe` : `chef`, `conformite`, `support`, `finance` et `lecture`, suivis de `@essai.kado.test`. Trois codes au plus par compte en 15 minutes, comme pour tout le monde.
+
 ## Réglages
 
 | Variable | Rôle |
@@ -49,6 +68,7 @@ Copiez `.env.example` en `.env`, puis remplissez-le (voir « Réglages »).
 | `TICKET_SECRET_PREVIOUS` | Ancienne clé des QR, acceptée pendant un changement |
 | `DATABASE_URL` | Connexion à PostgreSQL |
 | `DEBUG` | `true` sur votre ordinateur, `false` en ligne |
+| `COMPTES_ESSAI` | `true` : crée des comptes d'essai en ligne, voir plus bas. `false` ou absent : les ferme |
 | `ALLOWED_HOSTS` | Adresses du serveur |
 | `CORS_ORIGINS` | Sites autorisés à appeler l'API depuis une autre adresse |
 | `PUBLIC_URL` | Adresse du site, écrite dans les QR |
