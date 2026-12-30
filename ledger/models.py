@@ -43,6 +43,7 @@ class Ticket(models.Model):
     expires_at = models.DateTimeField()
     used_at = models.DateTimeField(null=True)
     used_by = models.ForeignKey(settings.AUTH_USER_MODEL, models.PROTECT, null=True)
+    client_code = models.CharField(max_length=64, null=True, unique=True, editable=False)  # empreinte du code client scanné : il ne sert qu'une fois
 
     class Meta:
         constraints = [

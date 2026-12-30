@@ -83,7 +83,7 @@ def record_sale(store, max_amount, reference, amount, occurred_at=None, client_c
     if not sale.ticket.used_at and not sale.refunded:
         try:
             if client_code:
-                credit_ticket(sale.ticket_id, read_client_code(client_code, occurred_at))
+                credit_ticket(sale.ticket_id, *read_client_code(client_code, occurred_at))
             else:
                 _credit_waiting_claim(sale)
         except KadoError as error:
@@ -158,7 +158,7 @@ def refund_sale(store, actor, reference, refund_reference, amount=None, reason='
 
 
 def look_up_client(merchant_id, client_code):
-    client = read_client_code(client_code, timezone.now())
+    client, _ = read_client_code(client_code, timezone.now())
     card = Card.objects.filter(client=client, merchant_id=merchant_id).first()
     rewards = Reward.objects.filter(card=card, status=Reward.Status.AVAILABLE, expires_at__gt=timezone.now()) if card else []
     return {'client': client_label(client, merchant_id) if card else 'Nouveau client', 'rewards': [{'label': r.details['label'], 'expiresAt': r.expires_at} for r in rewards]}

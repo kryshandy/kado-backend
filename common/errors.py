@@ -22,6 +22,7 @@ MESSAGES = {
     'DEVICE_CLOCK': (409, 'L’heure de cet appareil est incorrecte. Réglez-la puis recommencez.'),
     'DEVICE_CONFLICT': (409, 'Cette vente ne correspond pas à celle déjà reçue. Un responsable doit vérifier.'),
     'CLIENT_CODE_STALE': (409, 'Le code du client a expiré. Scannez-le à nouveau.'),
+    'CLIENT_CODE_USED': (409, 'Ce code vient déjà de servir. Le client en montre un nouveau dans 30 secondes au plus.'),
     'REWARD_UNAVAILABLE': (409, 'Ce cadeau n’est plus disponible.'),
     'REWARD_CODE_EXPIRED': (409, 'Ce code a expiré. Demandez au client de rouvrir son cadeau.'),
     'REWARD_RESERVED': (409, 'Ce cadeau est déjà en cours de remise à une caisse. Réessayez dans 10 minutes.'),

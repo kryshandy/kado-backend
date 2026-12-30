@@ -94,3 +94,42 @@ class OfflineTest(TestCase):
     def test_refuses_invalid_key(self):
         for key in ('abc', 'A' * 87, 'é'):
             self.assertEqual(call('post', '/me/devices', Shop.user(), {'publicKey': key, 'label': 'x téléphone'}).status_code, 400)
+
+    def test_client_code_serves_once(self):
+        shop, client = Shop(per_day=9), Shop.user()
+        till, phone = shop.terminal(), register('/me/devices', client)
+        shown = phone.sign(typ='C', t=ago())
+
+        def scan(client_code, sale=None):
+            return call('post', '/cashier/credits', shop.manager, {'id': str(sale or uuid4()), 'amount': 5000, 'client': client_code})
+        self.assertEqual(scan(shown).status_code, 200)
+        self.assertEqual(code(scan(shown)), 'CLIENT_CODE_USED')
+        self.assertEqual(self.sync(shop, {'sale': till.sign('O', n=1, a=5000, t=ago()), 'client': shown})[0]['code'], 'CLIENT_CODE_USED')
+        self.assertEqual(Transaction.objects.count(), 1)  # le crédit refusé n'a rien laissé
+        self.assertEqual(scan(phone.sign(typ='C', t=ago())).status_code, 200)
+
+    def test_refused_credit_does_not_burn_the_code(self):
+        shop, other, client = Shop(per_day=1), Shop(), Shop.user()
+        phone = register('/me/devices', client)
+        call('post', '/cashier/credits', shop.manager, {'id': str(uuid4()), 'amount': 5000, 'client': phone.sign(typ='C', t=ago())})
+        shown = phone.sign(typ='C', t=ago())
+        refused = call('post', '/cashier/credits', shop.manager, {'id': str(uuid4()), 'amount': 5000, 'client': shown})
+        self.assertEqual(code(refused), 'LIMIT_REACHED')
+        self.assertEqual(call('post', '/cashier/credits', other.manager, {'id': str(uuid4()), 'amount': 5000, 'client': shown}).status_code, 200)
+
+    def test_oversized_sale_number_does_not_block_the_queue(self):
+        shop = Shop()
+        till = shop.terminal()
+        results = self.sync(shop, {'sale': till.sign('O', n=10**25, a=5000, t=ago())}, {'sale': till.sign('O', n=1, a=5000, t=ago())})
+        self.assertEqual([r.get('code', r['status']) for r in results], ['INVALID_TOKEN', 'WAITING_CLIENT'])
+
+    def test_dismissed_cashier_keeps_only_earlier_sales(self):
+        shop, person = Shop(), Shop.user()
+        till = shop.terminal()
+        added = call('post', '/merchant/team', shop.manager, {'phone': person.phone, 'firstName': 'Marie', 'role': 'CASHIER'}).data
+        call('patch', f"/merchant/team/{added['id']}", shop.manager, {'isActive': False})
+
+        def sale(n, hours):
+            return self.sync(shop, {'sale': till.sign('O', n=n, a=5000, t=ago(hours), s=added['code'])})[0]
+        self.assertEqual(sale(1, 1)['status'], 'WAITING_CLIENT')
+        self.assertEqual(sale(2, -.02).get('code'), 'FORBIDDEN')

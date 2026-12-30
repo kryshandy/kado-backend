@@ -1,4 +1,4 @@
-from django.db import transaction
+from django.db import IntegrityError, transaction
 from django.utils import timezone
 
 from common.errors import KadoError
@@ -28,15 +28,15 @@ def sync_sales(merchant_id, sales):
             if not item.get('client'):
                 results.append({'status': 'CREDITED' if ticket.used_at else 'WAITING_CLIENT'})
                 continue
-            results.append(_credit(ticket, read_client_code(item['client'], ticket.occurred_at)))
+            results.append(_credit(ticket, *read_client_code(item['client'], ticket.occurred_at)))
         except KadoError as error:
             results.append({'status': 'REJECTED', 'code': error.code, 'message': error.message})
     Device.objects.filter(pk__in=devices).update(last_sync_at=timezone.now())
     return results
 
 
-def _credit(ticket, client):
-    credit = credit_ticket(ticket.id, client)
+def _credit(ticket, client, client_code):
+    credit = credit_ticket(ticket.id, client, client_code)
     return {'status': 'CREDITED', 'replayed': credit['replayed'], 'programs': credit['programs'], 'client': client_label(client, ticket.merchant_id)}
 
 
@@ -46,10 +46,14 @@ def credit_client(staff, sale_id, amount, client_code):
 
     La caisse choisit l'identifiant de la vente : si la réponse se perd, elle renvoie le même et rien n'est compté deux fois.
     """
-    client = read_client_code(client_code, timezone.now())
+    client, mark = read_client_code(client_code, timezone.now())
     ticket = Ticket.objects.filter(pk=sale_id).first()
     if ticket is None:
-        ticket = open_ticket(staff, amount, id=sale_id)
-    elif (ticket.staff_id, ticket.amount) != (staff.id, amount):
+        try:
+            with transaction.atomic():
+                ticket = open_ticket(staff, amount, id=sale_id)
+        except IntegrityError:  # la même vente, envoyée deux fois au même instant
+            ticket = Ticket.objects.get(pk=sale_id)
+    if (ticket.staff_id, ticket.amount) != (staff.id, amount):
         raise KadoError('FORBIDDEN')
-    return _credit(ticket, client)
+    return _credit(ticket, client, mark)

@@ -76,6 +76,12 @@ class PartnerTest(TestCase):
         late = self.sell('T-2', clientCode=phone.sign(typ='C', t=ago(1)))
         self.assertEqual((late.data['status'], late.data['creditRefused']['code']), ('WAITING_CLIENT', 'CLIENT_CODE_STALE'))
 
+    def test_client_code_serves_once(self):
+        shown = register('/me/devices', self.client_user).sign(typ='C', t=ago())
+        self.sell('T-1', clientCode=shown)
+        self.assertEqual(self.sell('T-1', clientCode=shown).data['status'], 'CREDITED')  # la caisse renvoie la même vente
+        self.assertEqual(self.sell('T-2', clientCode=shown).data['creditRefused']['code'], 'CLIENT_CODE_USED')
+
     def test_full_and_partial_refunds(self):
         self.scan(self.sell('T-1'))
         refund = {'refundReference': 'R-1', 'amount': 2000}

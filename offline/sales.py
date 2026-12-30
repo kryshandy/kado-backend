@@ -1,11 +1,12 @@
 """Ventes faites sans réseau, signées par la caisse."""
+import hashlib
 from datetime import datetime, timedelta, timezone as tz
 
 from django.conf import settings
 from django.utils import timezone
 from rest_framework import serializers
 
-from backoffice.models import Alert
+from backoffice.models import Alert, AuditLog
 from common.errors import KadoError
 from common.tokens import read_device_token
 from ledger.models import Ticket
@@ -21,7 +22,7 @@ CLIENT_CODE_LIFETIME = timedelta(minutes=2)
 class SalePayload(serializers.Serializer):
     """Noms courts : chaque caractère compte pour que le QR reste lisible sur un ticket imprimé."""
 
-    n = serializers.IntegerField(min_value=1)  # numéro de vente de cette caisse, toujours croissant
+    n = serializers.IntegerField(min_value=1, max_value=2**53 - 1)  # numéro de vente de cette caisse, toujours croissant
     a = serializers.IntegerField(min_value=1, max_value=10_000_000)  # montant en FCFA
     t = serializers.IntegerField(min_value=1, max_value=32_503_680_000)  # moment de la vente, en secondes Unix
     s = serializers.CharField(max_length=8, required=False)  # matricule du caissier
@@ -77,6 +78,11 @@ def _seller(device, sale, sold_at):
     staff = Staff.objects.filter(merchant_id=device.merchant_id, code=sale['s']).first()
     if staff is None:
         raise KadoError('INVALID_TOKEN')
+    if not staff.is_active:
+        # Ses ventes d'avant son départ comptent encore. Après, son appareil signe toujours, mais ne vaut plus rien.
+        left = AuditLog.objects.filter(action='STAFF_UPDATED', object_id=str(staff.id), details__is_active=False).order_by('-id').first()
+        if left is None or sold_at >= left.created_at:
+            raise KadoError('FORBIDDEN')
     try:
         check_staff_limits(staff, sale['a'], sold_at)
     except KadoError as over:
@@ -91,10 +97,10 @@ def _seller(device, sale, sold_at):
 def read_client_code(token, sold_at):
     """Code affiché par le téléphone du client, signé sur place : il marche sans réseau.
 
-    Il doit avoir été produit au moment de la vente, pas après.
+    Il doit avoir été produit au moment de la vente, pas après. Rend aussi son empreinte, sans la signature : elle peut s'écrire de deux façons.
     """
     payload, device = read_device_token(token, 'C', _find(Device.Kind.PHONE))
     shown_at = payload.get('t')
     if not isinstance(shown_at, int) or abs(shown_at - sold_at.timestamp()) > CLIENT_CODE_LIFETIME.total_seconds():
         raise KadoError('CLIENT_CODE_STALE')
-    return device.owner
+    return device.owner, hashlib.sha256(token.rpartition('.')[0].encode()).hexdigest()

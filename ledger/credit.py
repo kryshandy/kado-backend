@@ -1,7 +1,7 @@
 import secrets
 from datetime import timedelta
 
-from django.db import transaction
+from django.db import IntegrityError, transaction
 from django.utils import timezone
 
 from backoffice.models import Alert, AuditLog
@@ -43,11 +43,12 @@ def _watch_cashier(tx, now):
 
 
 @transaction.atomic
-def credit_ticket(ticket_id, client):
+def credit_ticket(ticket_id, client, client_code=None):
     """Donne un ticket à un client. Tout passe, ou rien.
 
     Le verrou sur le ticket fait attendre les scans simultanés : un seul gagne, les autres
     voient ensuite qu'il est utilisé. Si la suite échoue, le ticket redevient libre.
+    `client_code` : empreinte du code montré par le client, qui ne sert qu'à un achat.
     """
     if not client.is_active:
         raise KadoError('FORBIDDEN')
@@ -67,8 +68,12 @@ def credit_ticket(ticket_id, client):
     if Staff.objects.filter(user=client, merchant_id=ticket.merchant_id, is_active=True).exists():
         raise KadoError('SELF_CREDIT_BLOCKED')
 
-    ticket.used_at, ticket.used_by = now, client
-    ticket.save(update_fields=['used_at', 'used_by'])
+    ticket.used_at, ticket.used_by, ticket.client_code = now, client, client_code
+    try:
+        with transaction.atomic():
+            ticket.save(update_fields=['used_at', 'used_by', 'client_code'])
+    except IntegrityError as exc:
+        raise KadoError('CLIENT_CODE_USED') from exc
     card, new_card = get_or_create_card(client, ticket.merchant_id)
     tx = Transaction.objects.create(
         card=card, ticket=ticket, staff_id=ticket.staff_id, kind=Transaction.Kind.GAIN,
