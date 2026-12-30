@@ -116,6 +116,8 @@ Ce projet possède les contrats. Après tout changement de route, de code d'erre
 
 ## Mettre en ligne
 
+La liste complète des variables et des contrôles est dans [MISE-EN-LIGNE.md](MISE-EN-LIGNE.md). En résumé :
+
 1. Serveur Linux avec PostgreSQL, Redis et nginx. Le modèle nginx est dans `kado-web`, fichier `nginx.conf.exemple`.
 2. Dans `.env` : `DEBUG=false`, des secrets neufs, `ALLOWED_HOSTS`, `PUBLIC_URL` en https, `CACHE_URL`, `EMAIL_URL`, `EMAIL_FROM`.
 3. Remplir les variables `SMS_…` avec l'adresse et la clé du fournisseur de SMS, puis envoyer un essai : `python manage.py essai_sms 6XXXXXXXX`.
