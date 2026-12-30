@@ -9,9 +9,10 @@ services:
     runtime: python
     plan: free
     region: frankfurt
-    branch: refonte
+    branch: main
+    autoDeployTrigger: checksPass
     buildCommand: pip install -r requirements.txt
-    startCommand: python manage.py migrate --noinput && gunicorn config.wsgi --bind 0.0.0.0:$PORT --workers 1 --threads 4
+    startCommand: python manage.py migrate --noinput && python manage.py premier_admin --au-demarrage && gunicorn config.wsgi --bind 0.0.0.0:$PORT --workers 1 --threads 4
     healthCheckPath: /health
     envVars:
       - key: DEBUG
@@ -37,12 +38,18 @@ services:
         sync: false
       - key: EMAIL_URL
         sync: false
+      # Le temps de créer le premier administrateur, puis à effacer dans Render.
+      - key: PREMIER_ADMIN_NUMERO
+        sync: false
+      - key: PREMIER_ADMIN_EMAIL
+        sync: false
 
   - type: web
     name: kado-fidelite
     runtime: static
     repo: https://github.com/kryshandy/kado-web
-    branch: refonte
+    branch: main
+    autoDeployTrigger: checksPass
     buildCommand: npm ci && npm run build
     staticPublishPath: ./dist
     envVars:

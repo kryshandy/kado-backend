@@ -1,0 +1,36 @@
+# Render attend la réussite de ces tests avant de publier une nouvelle version de main (render.yaml, checksPass).
+name: Tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: kado
+          POSTGRES_DB: kado
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DEBUG: 'true'
+      SMS_BACKEND: accounts.sms.ConsoleSms
+      EMAIL_URL: consolemail://
+      DATABASE_URL: postgres://kado@127.0.0.1:5432/kado
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12.8' # la même que dans render.yaml
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python manage.py makemigrations --check --dry-run
+      - run: python manage.py contrats --verifier
+      - run: python manage.py test --noinput
