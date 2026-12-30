@@ -4,7 +4,7 @@ Le code est prêt. Il reste à remplir les variables et à déployer, dans cet o
 
 ## 1. Les variables du serveur
 
-Sur Render : « Environment » du service `kado-backend`. Ailleurs : le fichier `.env`, copié depuis `.env.example`.
+Sur Render : « Environment » du service `kado-fidelite-api`. Ailleurs : le fichier `.env`, copié depuis `.env.example`.
 
 | Variable | Valeur à mettre | Sans elle |
 |---|---|---|
@@ -27,7 +27,7 @@ Créer un secret :
 python -c "import secrets; print(secrets.token_urlsafe(48))"
 ```
 
-**À changer sur Render avant d'ouvrir au public.** `render.yaml` est réglé pour un essai : `SMS_BACKEND=accounts.sms.ConsoleSms` et `EMAIL_URL=consolemail://` écrivent les codes de connexion dans les journaux du serveur, au lieu de les envoyer. Toute personne qui lit ces journaux peut donc entrer dans un compte.
+**À changer sur Render avant d'ouvrir au public.** Pour un essai, `SMS_BACKEND=accounts.sms.ConsoleSms` et `EMAIL_URL=consolemail://` se règlent dans « Environment », car `render.yaml` ne les fixe pas. Ces deux valeurs écrivent les codes de connexion dans les journaux du serveur, au lieu de les envoyer. Toute personne qui lit ces journaux peut donc entrer dans un compte.
 
 ## 2. Essayer les SMS
 
