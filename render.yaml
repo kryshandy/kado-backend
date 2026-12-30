@@ -58,13 +58,15 @@ services:
       - path: /*
         name: Permissions-Policy
         value: camera=(self), microphone=(), geolocation=(self)
-      # Le cache partagé confond //api/x et /api/x : une page du site gardée là serait servie à la place de l’API.
-      - path: /*
-        name: Cache-Control
-        value: private, no-cache
       - path: /assets/*
         name: Cache-Control
         value: public, max-age=31536000, immutable
+      - path: /sw.js
+        name: Cache-Control
+        value: no-cache
+      - path: /index.html
+        name: Cache-Control
+        value: no-cache
     routes:
       - type: rewrite
         source: /api/*

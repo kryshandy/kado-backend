@@ -50,6 +50,7 @@ MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'corsheaders.middleware.CorsMiddleware',
     'django.middleware.common.CommonMiddleware',
+    'common.methods.ReadThroughPostMiddleware',
 ]
 
 ROOT_URLCONF = 'config.urls'
